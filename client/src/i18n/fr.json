@@ -1,0 +1,187 @@
+{
+  "app": {
+    "name": "Troupeau",
+    "tagline": "Le registre de votre élevage"
+  },
+  "nav": {
+    "home": "Accueil",
+    "vaccinations": "Vaccinations",
+    "naissances": "Naissances",
+    "events": "Événements",
+    "archive": "Morts & vendus",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "logout": "Se déconnecter",
+    "language": "Langue",
+    "main": "Navigation principale"
+  },
+  "common": {
+    "currency": "MAD",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "saving": "Enregistrement…",
+    "search": "Rechercher",
+    "date": "Date",
+    "description": "Description",
+    "actions": "Actions",
+    "optional": "facultatif",
+    "clearFilter": "Tout afficher",
+    "required": "Ce champ est obligatoire."
+  },
+  "enum": {
+    "category": { "brebis": "Brebis", "veau": "Veau" },
+    "categoryPlural": { "brebis": "Brebis", "veau": "Veaux" },
+    "sex": { "M": "Mâle", "F": "Femelle" },
+    "sexPlural": { "M": "Mâles", "F": "Femelles" },
+    "etat": {
+      "nouveau": "Nouveau",
+      "achete": "Acheté",
+      "vendu": "Vendu",
+      "enceinte": "Enceinte",
+      "allaitante": "Allaitante",
+      "mort": "Mort"
+    }
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Réessayez.",
+    "network": "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.",
+    "unauthorized": "Votre session a expiré. Reconnectez-vous.",
+    "notFound": "Élément introuvable. Il a peut-être été supprimé.",
+    "validation": "Certaines informations sont invalides. Vérifiez le formulaire.",
+    "load": "Impossible de charger les données."
+  },
+  "config": {
+    "title": "Configuration manquante",
+    "body": "L'application ne peut pas se connecter à Supabase : des variables d'environnement manquent dans ce build.",
+    "missing": "Variables manquantes :",
+    "hint": "Ajoutez-les dans client/.env (voir client/.env.example) ou dans les réglages de votre hébergeur, puis reconstruisez l'application."
+  },
+  "login": {
+    "title": "Connexion",
+    "subtitle": "Connectez-vous pour gérer votre troupeau.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "invalid": "E-mail ou mot de passe incorrect.",
+    "error": "Connexion impossible. Réessayez dans un instant."
+  },
+  "stats": {
+    "total": "Animaux au troupeau",
+    "enceinte": "Enceintes",
+    "allaitante": "Allaitantes",
+    "share": "Répartition brebis / veaux",
+    "loadError": "Impossible de charger les statistiques."
+  },
+  "home": {
+    "title": "Mon troupeau",
+    "herd": "Les animaux",
+    "addAnimal": "Ajouter un animal",
+    "searchPlaceholder": "Rechercher par description",
+    "filterAll": "Tous",
+    "empty": "Aucun animal pour l'instant",
+    "emptyHint": "Ajoutez votre premier animal pour commencer le registre.",
+    "noResults": "Aucun animal ne correspond à cette recherche.",
+    "count_one": "{{count}} animal",
+    "count_other": "{{count}} animaux"
+  },
+  "animal": {
+    "description": "Description",
+    "descriptionPlaceholder": "Ex. : brebis blanche, boucle 12",
+    "sex": "Sexe",
+    "category": "Catégorie",
+    "etat": "État",
+    "prix": "Prix d'achat",
+    "prixHint": "En dirhams. Laissez vide si l'animal est né à la ferme.",
+    "prixInvalid": "Entrez un prix positif.",
+    "createdAt": "Ajouté le",
+    "addTitle": "Ajouter un animal",
+    "editTitle": "Modifier l'animal",
+    "created": "Animal ajouté.",
+    "updated": "Animal modifié.",
+    "updatedWithBirth_one": "Animal modifié et {{count}} naissance enregistrée.",
+    "updatedWithBirth_other": "Animal modifié et {{count}} naissances enregistrées.",
+    "deleted": "Animal supprimé.",
+    "deleteTitle": "Supprimer cet animal ?",
+    "deleteBody": "« {{name}} » sera supprimé définitivement, avec ses liens de vaccination et de naissance.",
+    "deleteConfirm": "Supprimer",
+    "femaleOnly": "Réservé aux femelles",
+    "vaccinations": "Vaccinations",
+    "naissances": "Naissances"
+  },
+  "birth": {
+    "title": "Naissance",
+    "hint": "Elle passe à « Allaitante » : enregistrez ses petits. Ils seront ajoutés au troupeau.",
+    "date": "Date de naissance",
+    "count": "Nombre de descendants",
+    "countHint": "Entre 1 et 20.",
+    "child": "Petit {{n}}",
+    "childName": "Petit {{n}} de {{mother}}",
+    "countInvalid": "Entrez un nombre entre 1 et 20."
+  },
+  "vacc": {
+    "title": "Vaccinations",
+    "subtitle": "Le carnet de vaccination du troupeau.",
+    "add": "Ajouter une vaccination",
+    "forAnimal": "Vaccinations de {{name}}",
+    "empty": "Aucune vaccination enregistrée",
+    "emptyHint": "Enregistrez une vaccination pour un ou plusieurs animaux.",
+    "emptyForAnimal": "Cet animal n'a encore reçu aucune vaccination.",
+    "descriptionPlaceholder": "Ex. : entérotoxémie, rappel",
+    "animals": "Animaux vaccinés",
+    "pickAnimals": "Choisissez au moins un animal.",
+    "created": "Vaccination enregistrée.",
+    "showAll": "Voir les {{count}} animaux",
+    "showLess": "Réduire"
+  },
+  "multi": {
+    "search": "Filtrer les animaux",
+    "selectAll": "Tout sélectionner",
+    "deselectAll": "Tout désélectionner",
+    "selected_one": "{{count}} animal sélectionné",
+    "selected_other": "{{count}} animaux sélectionnés",
+    "allSelected": "Tout le troupeau est sélectionné",
+    "noAnimals": "Aucun animal actif dans le troupeau.",
+    "noMatch": "Aucun animal ne correspond."
+  },
+  "naiss": {
+    "title": "Naissances",
+    "subtitle": "Les mises bas et les petits nés à la ferme.",
+    "forMother": "Naissances de {{name}}",
+    "empty": "Aucune naissance enregistrée",
+    "emptyHint": "Pour enregistrer une naissance, modifiez une femelle depuis l'accueil et passez son état à « Allaitante ».",
+    "emptyForMother": "Cette femelle n'a pas encore de naissance enregistrée.",
+    "mother": "Mère",
+    "children_one": "{{count}} petit",
+    "children_other": "{{count}} petits"
+  },
+  "events": {
+    "title": "Événements",
+    "subtitle": "Notez ce qui se passe à la ferme.",
+    "add": "Ajouter l'événement",
+    "formTitle": "Nouvel événement",
+    "descriptionPlaceholder": "Ex. : visite du vétérinaire, achat de foin",
+    "empty": "Aucun événement noté",
+    "emptyHint": "Utilisez le formulaire pour noter le premier événement.",
+    "created": "Événement ajouté."
+  },
+  "archive": {
+    "title": "Morts & vendus",
+    "subtitle": "Les animaux sortis du troupeau.",
+    "total": "Animaux sortis",
+    "byEtat": "Par état",
+    "byCategory": "Par catégorie",
+    "tableTitle": "Registre des sorties",
+    "empty": "Aucun animal mort ou vendu",
+    "emptyHint": "Quand vous passez un animal à « Vendu » ou « Mort », il apparaît ici."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  }
+}
