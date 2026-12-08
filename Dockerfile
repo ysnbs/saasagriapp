@@ -1,4 +1,7 @@
 # syntax=docker/dockerfile:1
+# check=skip=SecretsUsedInArgOrEnv
+# (The only build args are the Supabase URL and anon/publishable key, which are
+# public by design: Vite inlines them into the browser bundle. Not secrets.)
 
 # -----------------------------------------------------------------------------
 # Gestion du troupeau — one image: Express API (/api/*) + built React SPA.
@@ -16,12 +19,12 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS client-build
 WORKDIR /app/client
 
-# Vite inlines VITE_* variables at build time, so they must be present here.
-# These are public values (URL + anon/publishable key), not secrets.
+# Vite inlines VITE_* variables at build time. Build args are visible as
+# environment variables to the RUN steps below (Render passes service env vars
+# with matching names as build args). Optional VITE_API_URL for a remote API.
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
-ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL} \
-    VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+ARG VITE_API_URL
 
 # Manifests first for layer caching; the lock file is optional (npm ci if present).
 COPY client/package.json client/package-lock.json* ./

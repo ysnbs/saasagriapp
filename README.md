@@ -138,6 +138,9 @@ Voir `.env.example` pour la liste complète et commentée.
 | `PG_POOL_MAX` | serveur (optionnel) | connexions max par processus (défaut 3) |
 | `PORT` | serveur | port d'écoute (local 3000, Docker 10000) |
 | `STATIC_DIR` | serveur (optionnel) | dossier du client compilé (défaut `client/dist`) |
+| `CORS_ORIGIN` | serveur (optionnel) | origines autorisées si le client est sur un autre domaine |
+| `DATABASE_SSL` | serveur (optionnel) | `false` uniquement pour un Postgres local sans TLS |
+| `VITE_API_URL` | client, au build (optionnel) | URL de l'API si elle n'est pas sur le même domaine |
 | `VITE_SUPABASE_URL` | client, au build | URL Supabase pour la connexion |
 | `VITE_SUPABASE_ANON_KEY` | client, au build | clé publique Supabase |
 
