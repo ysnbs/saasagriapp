@@ -125,7 +125,9 @@
     "deleteConfirm": "Supprimer",
     "femaleOnly": "Réservé aux femelles",
     "vaccinations": "Vaccinations",
-    "naissances": "Naissances"
+    "naissances": "Naissances",
+    "createdWithBirth_one": "Animal ajouté et {{count}} naissance enregistrée.",
+    "createdWithBirth_other": "Animal ajouté et {{count}} naissances enregistrées."
   },
   "birth": {
     "title": "Naissance",

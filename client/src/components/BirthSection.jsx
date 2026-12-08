@@ -13,6 +13,16 @@ export function makeChild(n, mother, t) {
   };
 }
 
+/** Renames newborns still carrying the default name built from the old mother description. */
+export function renameDefaultChildren(birth, oldMother, newMother, t) {
+  const name = (n, m) => t('birth.childName', { n, mother: m.trim() || '…' });
+  return {
+    ...birth,
+    children: birth.children.map((c, i) =>
+      c.description === name(i + 1, oldMother) ? { ...c, description: name(i + 1, newMother) } : c),
+  };
+}
+
 export function initialBirth(mother, t) {
   return { date: todayISO(), count: '1', children: [makeChild(1, mother, t)] };
 }
@@ -26,7 +36,7 @@ function resize(children, count, mother, t) {
 }
 
 /**
- * Shown in AnimalForm when a female becomes "allaitante": records the birth and
+ * Shown in AnimalForm when a female becomes "allaitante" (new or edited animal): records the birth and
  * one row per newborn (description, sex, category defaulting to the mother's).
  */
 export default function BirthSection({ value, onChange, mother, errors = {} }) {

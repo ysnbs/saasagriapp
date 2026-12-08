@@ -50,6 +50,65 @@ describe('POST /api/animals', () => {
   });
 });
 
+describe('POST /api/animals with naissance', () => {
+  const newMother = { description: 'Noiraude', sex: 'F', category: 'brebis', etat: 'allaitante' };
+  const naissance = { date: '2026-11-20', descendants: [
+    { description: 'Agneau A', sex: 'M', category: 'brebis' },
+    { description: 'Agneau B', sex: 'F', category: 'brebis' },
+  ] };
+
+  it('creates the mother, the birth and the children in one transaction', async () => {
+    const client = txWith([
+      { rows: [{ ...mother, id: 30, ...newMother }] },                  // insert mother
+      { rows: [{ id: 5, date: '2026-11-20', nombre_descendants: 2 }] },  // insert naissance
+      { rows: [{ id: 31, description: 'Agneau A', sex: 'M', category: 'brebis' },
+               { id: 32, description: 'Agneau B', sex: 'F', category: 'brebis' }] }, // children
+      { rows: [], rowCount: 2 },                                        // naissance_detailed
+    ]);
+
+    const res = await request(app).post('/api/animals').set(AUTH).send({ ...newMother, naissance });
+
+    expect(res.status).toBe(201);
+    expect(query).not.toHaveBeenCalled();
+    const sql = sqlOf(client);
+    expect(sql[0]).toMatch(/^insert into animals \(user_id, description/i);
+    expect(sql[1]).toMatch(/^insert into naissance /i);
+    expect(client.query.mock.calls[1][1]).toEqual([30, '2026-11-20', 2]);
+    expect(sql[2]).toMatch(/^insert into animals /i);
+    expect(sql[3]).toMatch(/^insert into naissance_detailed /i);
+    expect(res.body.description).toBe('Noiraude');
+    expect(res.body.naissance.descendants).toHaveLength(2);
+  });
+
+  it('keeps the chosen birth date (not today)', async () => {
+    const client = txWith([
+      { rows: [{ ...mother, id: 30, ...newMother }] },
+      { rows: [{ id: 5, date: '2025-04-01', nombre_descendants: 1 }] },
+      { rows: [{ id: 31, description: 'Agneau A', sex: 'M', category: 'brebis' }] },
+      { rows: [], rowCount: 1 },
+    ]);
+    await request(app).post('/api/animals').set(AUTH)
+      .send({ ...newMother, naissance: { date: '2025-04-01', descendants: [naissance.descendants[0]] } });
+    expect(client.query.mock.calls[1][1][1]).toBe('2025-04-01');
+  });
+
+  it('refuses a birth for a new animal that is not a female allaitante', async () => {
+    const res = await request(app).post('/api/animals').set(AUTH)
+      .send({ ...newMother, etat: 'nouveau', naissance });
+    expect(res.status).toBe(400);
+    expect(withTx).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('creates a plain animal without a transaction when there is no birth', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, id: 30, ...newMother }] });
+    const res = await request(app).post('/api/animals').set(AUTH).send(newMother);
+    expect(res.status).toBe(201);
+    expect(res.body.naissance).toBeUndefined();
+    expect(withTx).not.toHaveBeenCalled();
+  });
+});
+
 describe('female-only états', () => {
   it('rejects creating a male that is enceinte', async () => {
     const res = await request(app).post('/api/animals').set(AUTH)

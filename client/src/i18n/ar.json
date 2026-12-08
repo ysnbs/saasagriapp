@@ -133,7 +133,13 @@
     "deleteConfirm": "حذف",
     "femaleOnly": "للإناث فقط",
     "vaccinations": "التلقيحات",
-    "naissances": "الولادات"
+    "naissances": "الولادات",
+    "createdWithBirth_zero": "تمت إضافة الحيوان.",
+    "createdWithBirth_one": "تمت إضافة الحيوان وتسجيل مولود واحد.",
+    "createdWithBirth_two": "تمت إضافة الحيوان وتسجيل مولودين.",
+    "createdWithBirth_few": "تمت إضافة الحيوان وتسجيل {{count}} مواليد.",
+    "createdWithBirth_many": "تمت إضافة الحيوان وتسجيل {{count}} مولودًا.",
+    "createdWithBirth_other": "تمت إضافة الحيوان وتسجيل {{count}} مولود."
   },
   "birth": {
     "title": "ولادة",

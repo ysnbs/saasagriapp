@@ -7,7 +7,7 @@ import { Modal, ModalBody, ModalFooter } from './ui/Modal.jsx';
 import { Field, Input, Select } from './ui/Field.jsx';
 import { Button } from './ui/Button.jsx';
 import { useToast } from './ui/Toast.jsx';
-import BirthSection, { initialBirth } from './BirthSection.jsx';
+import BirthSection, { initialBirth, renameDefaultChildren } from './BirthSection.jsx';
 
 function toForm(animal) {
   return {
@@ -39,8 +39,9 @@ function validate(form, birth, t) {
 }
 
 /**
- * Add / edit an animal in a modal. When editing a female whose état is switched to
- * "allaitante", BirthSection appears and the birth is sent with the PUT as `naissance`.
+ * Add / edit an animal in a modal. When a female is set to "allaitante" (a new animal,
+ * or an existing one that was not allaitante yet), BirthSection appears and the birth
+ * is sent with the POST / PUT as `naissance`.
  * Mount it with a `key` per animal so its state starts fresh each time.
  */
 export default function AnimalForm({ animal, open, onClose, onSaved }) {
@@ -54,10 +55,17 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  const showBirth = isEdit && form.sex === 'F' && form.etat === 'allaitante' && animal.etat !== 'allaitante';
+  // A birth is recorded when the animal becomes allaitante: always for a new animal,
+  // and for an existing one only if it was not allaitante already.
+  const becomesAllaitante = (etat) => etat === 'allaitante' && (!isEdit || animal.etat !== 'allaitante');
+  const showBirth = form.sex === 'F' && becomesAllaitante(form.etat);
   const mother = { description: form.description, category: form.category };
 
   function update(patch) {
+    // Keep the prefilled newborn names ("Petit 1 de …") in step with the mother's description.
+    if (patch.description !== undefined && birth) {
+      setBirth((b) => b && renameDefaultChildren(b, form.description, patch.description, t));
+    }
     setForm((prev) => {
       const next = { ...prev, ...patch };
       if (next.sex === 'M' && FEMALE_ETATS.has(next.etat)) next.etat = 'nouveau';
@@ -67,7 +75,7 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
 
   function onEtatChange(etat) {
     update({ etat });
-    if (isEdit && etat === 'allaitante' && animal.etat !== 'allaitante' && !birth) {
+    if (becomesAllaitante(etat) && !birth) {
       setBirth(initialBirth(mother, t));
     }
   }
@@ -88,22 +96,22 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
     };
     setBusy(true);
     setSubmitError('');
+    if (activeBirth) {
+      body.naissance = {
+        date: activeBirth.date,
+        descendants: activeBirth.children.map((c) => ({ description: c.description.trim(), sex: c.sex, category: c.category })),
+      };
+    }
     try {
       let result;
       if (isEdit) {
         body.prix_achat = prix;
-        if (activeBirth) {
-          body.naissance = {
-            date: activeBirth.date,
-            descendants: activeBirth.children.map((c) => ({ description: c.description.trim(), sex: c.sex, category: c.category })),
-          };
-        }
         result = await api.put(`/animals/${animal.id}`, body);
         toast.success(activeBirth ? t('animal.updatedWithBirth', { count: activeBirth.children.length }) : t('animal.updated'));
       } else {
         if (prix !== null) body.prix_achat = prix;
         result = await api.post('/animals', body);
-        toast.success(t('animal.created'));
+        toast.success(activeBirth ? t('animal.createdWithBirth', { count: activeBirth.children.length }) : t('animal.created'));
       }
       onSaved(result);
     } catch (err) {

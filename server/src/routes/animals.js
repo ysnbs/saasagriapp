@@ -49,15 +49,55 @@ router.get('/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
+// Body for POST: the animal, plus an optional birth when it arrives already allaitante.
+const createBody = animalFields.extend({ naissance: naissanceBody.optional() });
+
+const birthNotAllowed = 'A birth can only be recorded for a female whose etat is allaitante';
+
+/** Inserts the naissance, the newborn animals and the links; returns the naissance with its children. */
+async function recordBirth(client, userId, motherId, { date, descendants }) {
+  const { rows: [birth] } = await client.query(
+    `insert into naissance (id_animal, date, nombre_descendants) values ($1, $2, $3)
+     returning id, date, nombre_descendants`,
+    [motherId, date, descendants.length]
+  );
+  const { rows: children } = await client.query(
+    `insert into animals (user_id, description, sex, category, etat)
+     select $1, d, s::sex_t, c::category_t, 'nouveau'
+       from unnest($2::text[], $3::text[], $4::text[]) as t(d, s, c)
+     returning id, description, sex, category`,
+    [userId, descendants.map((d) => d.description), descendants.map((d) => d.sex),
+      descendants.map((d) => d.category)]
+  );
+  await client.query(
+    'insert into naissance_detailed (id_naissance, id_fils) select $1, unnest($2::bigint[])',
+    [birth.id, children.map((c) => c.id)]
+  );
+  return { ...birth, descendants: children };
+}
+
 router.post('/', async (req, res) => {
-  const a = animalFields.parse(req.body);
+  const { naissance, ...a } = createBody.parse(req.body);
   if (a.sex === 'M' && FEMALE_ONLY_ETATS.includes(a.etat)) throw httpError(400, femaleOnlyMessage);
-  const { rows } = await query(
+  if (naissance && (a.sex !== 'F' || a.etat !== 'allaitante')) throw httpError(400, birthNotAllowed);
+
+  const insert = (run) => run(
     `insert into animals (user_id, description, sex, category, etat, prix_achat)
      values ($1, $2, $3, $4, $5, $6) returning ${COLUMNS}`,
     [req.userId, a.description, a.sex, a.category, a.etat, a.prix_achat ?? null]
   );
-  res.status(201).json(rows[0]);
+
+  if (!naissance) {
+    const { rows } = await insert(query);
+    return res.status(201).json(rows[0]);
+  }
+
+  // Mother + birth + children together: all saved or nothing.
+  const created = await withTx(async (client) => {
+    const { rows: [animal] } = await insert((text, params) => client.query(text, params));
+    return { ...animal, naissance: await recordBirth(client, req.userId, animal.id, naissance) };
+  });
+  res.status(201).json(created);
 });
 
 router.put('/:id', async (req, res) => {
@@ -74,7 +114,7 @@ router.put('/:id', async (req, res) => {
     }
 
     if (naissance && ((fields.sex ?? current.sex) !== 'F' || (fields.etat ?? current.etat) !== 'allaitante')) {
-      throw httpError(400, 'A birth can only be recorded for a female whose etat is allaitante');
+      throw httpError(400, birthNotAllowed);
     }
 
     let animal = current;
@@ -89,25 +129,7 @@ router.put('/:id', async (req, res) => {
     }
     if (!naissance) return { animal };
 
-    const { descendants } = naissance;
-    const { rows: [birth] } = await client.query(
-      `insert into naissance (id_animal, date, nombre_descendants) values ($1, $2, $3)
-       returning id, date, nombre_descendants`,
-      [animalId, naissance.date, descendants.length]
-    );
-    const { rows: children } = await client.query(
-      `insert into animals (user_id, description, sex, category, etat)
-       select $1, d, s::sex_t, c::category_t, 'nouveau'
-         from unnest($2::text[], $3::text[], $4::text[]) as t(d, s, c)
-       returning id, description, sex, category`,
-      [req.userId, descendants.map((d) => d.description), descendants.map((d) => d.sex),
-        descendants.map((d) => d.category)]
-    );
-    await client.query(
-      'insert into naissance_detailed (id_naissance, id_fils) select $1, unnest($2::bigint[])',
-      [birth.id, children.map((c) => c.id)]
-    );
-    return { animal, naissance: { ...birth, descendants: children } };
+    return { animal, naissance: await recordBirth(client, req.userId, animalId, naissance) };
   });
 
   res.json(result);
