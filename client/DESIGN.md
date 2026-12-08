@@ -68,7 +68,7 @@ nouveau = neutral trough, acheté = slate wash, enceinte = olive wash, allaitant
 - `<html lang dir>` set by the language switcher; `ar` → `rtl`. Choice stored in `localStorage` (`troupeau.lang`).
 - Only logical utilities: `ms/me/ps/pe/start/end/text-start/border-s/border-e`. Never `ml/mr/pl/pr/left/right/text-left`.
 - Directional glyphs (chevrons/back arrows) flip with `rtl:-scale-x-100`.
-- Numbers formatted with `Intl` for `fr-FR` / `ar-MA`; currency label comes from i18n (`MAD` / `درهم`).
+- Dates formatted with `Intl` for `fr-FR` / `ar-TN`; numbers and prices always use `fr-FR` grouping ("9 405") so a dot is never read as millimes. Currency label comes from i18n (`DT` / `د.ت`); in prices the number is wrapped in a left-to-right isolate so the minus sign stays in front in Arabic.
 - Dates use `Intl.DateTimeFormat` in the current locale; API dates stay `YYYY-MM-DD`.
 
 ## Motion

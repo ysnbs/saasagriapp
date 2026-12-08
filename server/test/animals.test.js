@@ -109,6 +109,54 @@ describe('POST /api/animals with naissance', () => {
   });
 });
 
+describe('sale price and date', () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('POST a sold animal keeps its sale price and defaults the sale date to today', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, etat: 'vendu' }] });
+    await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'B', sex: 'M', category: 'brebis', etat: 'vendu', prix_vente: 900 });
+    const params = query.mock.calls[0][1];
+    expect(params).toContain(900);
+    expect(params).toContain(today);
+  });
+
+  it('POST a non-sold animal drops any sale price', async () => {
+    query.mockResolvedValue({ rows: [mother] });
+    await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'B', sex: 'F', category: 'brebis', etat: 'nouveau', prix_vente: 900, date_vente: '2026-01-01' });
+    const params = query.mock.calls[0][1];
+    expect(params).not.toContain(900);
+    expect(params).not.toContain('2026-01-01');
+  });
+
+  it('PUT etat vendu with a chosen date and price saves them', async () => {
+    const client = txWith([{ rows: [mother] }, { rows: [{ ...mother, etat: 'vendu' }] }]);
+    const res = await request(app).put('/api/animals/7').set(AUTH)
+      .send({ etat: 'vendu', prix_vente: 1200, date_vente: '2026-10-03' });
+    expect(res.status).toBe(200);
+    const [sql, params] = client.query.mock.calls[1];
+    expect(sql).toMatch(/prix_vente = \$\d+/);
+    expect(sql).toMatch(/date_vente = \$\d+/);
+    expect(params).toEqual(expect.arrayContaining([1200, '2026-10-03']));
+  });
+
+  it('PUT leaving vendu clears the sale price and date', async () => {
+    const client = txWith([{ rows: [{ ...mother, etat: 'vendu', prix_vente: 1200, date_vente: '2026-10-03' }] },
+      { rows: [mother] }]);
+    await request(app).put('/api/animals/7').set(AUTH).send({ etat: 'nouveau' });
+    const [sql, params] = client.query.mock.calls[1];
+    expect(sql).toMatch(/prix_vente = \$\d+/);
+    expect(params.filter((v) => v === null).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('rejects a negative sale price', async () => {
+    const res = await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'B', sex: 'M', category: 'brebis', etat: 'vendu', prix_vente: -1 });
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('female-only états', () => {
   it('rejects creating a male that is enceinte', async () => {
     const res = await request(app).post('/api/animals').set(AUTH)

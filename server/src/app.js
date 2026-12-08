@@ -9,6 +9,7 @@ import stats from './routes/stats.js';
 import naissances from './routes/naissances.js';
 import vaccinations from './routes/vaccinations.js';
 import events from './routes/events.js';
+import bilan from './routes/bilan.js';
 
 // Origins the browser may call for Supabase Auth: *.supabase.co plus the configured
 // project URL, so a custom domain or a local/self-hosted Supabase also works.
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/naissances', naissances);
   app.use('/api/vaccinations', vaccinations);
   app.use('/api/events', events);
+  app.use('/api/bilan', bilan);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   // eslint-disable-next-line no-unused-vars

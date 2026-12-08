@@ -5,7 +5,7 @@ import { isoDate, sex, category, etat, id, httpError, FEMALE_ONLY_ETATS, femaleO
 
 const router = Router();
 
-const COLUMNS = 'id, description, sex, category, etat, prix_achat, created_at';
+const COLUMNS = 'id, description, sex, category, etat, prix_achat, prix_vente, date_vente, created_at';
 const SCOPES = {
   active: "and etat not in ('vendu', 'mort')",
   archive: "and etat in ('vendu', 'mort')",
@@ -18,7 +18,23 @@ const animalFields = z.object({
   category,
   etat: etat.default('nouveau'),
   prix_achat: z.number().nonnegative().nullable().optional(),
+  prix_vente: z.number().nonnegative().nullable().optional(),
+  date_vente: isoDate.nullable().optional(),
 });
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Sale fields only exist for a sold animal: when the resulting etat is not "vendu" they are
+ * cleared, and a sold animal without a sale date gets today's date.
+ */
+function saleFields(etat, given, current = {}) {
+  if (etat !== 'vendu') return { prix_vente: null, date_vente: null };
+  return {
+    prix_vente: given.prix_vente !== undefined ? given.prix_vente : current.prix_vente ?? null,
+    date_vente: given.date_vente ?? current.date_vente ?? todayISO(),
+  };
+}
 
 const naissanceBody = z.object({
   date: isoDate,
@@ -81,10 +97,11 @@ router.post('/', async (req, res) => {
   if (a.sex === 'M' && FEMALE_ONLY_ETATS.includes(a.etat)) throw httpError(400, femaleOnlyMessage);
   if (naissance && (a.sex !== 'F' || a.etat !== 'allaitante')) throw httpError(400, birthNotAllowed);
 
+  const sale = saleFields(a.etat, a);
   const insert = (run) => run(
-    `insert into animals (user_id, description, sex, category, etat, prix_achat)
-     values ($1, $2, $3, $4, $5, $6) returning ${COLUMNS}`,
-    [req.userId, a.description, a.sex, a.category, a.etat, a.prix_achat ?? null]
+    `insert into animals (user_id, description, sex, category, etat, prix_achat, prix_vente, date_vente)
+     values ($1, $2, $3, $4, $5, $6, $7, $8) returning ${COLUMNS}`,
+    [req.userId, a.description, a.sex, a.category, a.etat, a.prix_achat ?? null, sale.prix_vente, sale.date_vente]
   );
 
   if (!naissance) {
@@ -115,6 +132,12 @@ router.put('/:id', async (req, res) => {
 
     if (naissance && ((fields.sex ?? current.sex) !== 'F' || (fields.etat ?? current.etat) !== 'allaitante')) {
       throw httpError(400, birthNotAllowed);
+    }
+
+    // Keep the sale fields consistent with the resulting etat.
+    const etatAfter = fields.etat ?? current.etat;
+    if (fields.etat !== undefined || fields.prix_vente !== undefined || fields.date_vente !== undefined) {
+      Object.assign(fields, saleFields(etatAfter, fields, current.etat === 'vendu' ? current : {}));
     }
 
     let animal = current;

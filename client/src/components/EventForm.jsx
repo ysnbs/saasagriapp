@@ -14,6 +14,7 @@ export default function EventForm({ onCreated }) {
   const toast = useToast();
   const [date, setDate] = useState(todayISO);
   const [description, setDescription] = useState('');
+  const [prix, setPrix] = useState('');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
@@ -22,13 +23,16 @@ export default function EventForm({ onCreated }) {
     const found = {};
     if (!date) found.date = t('common.required');
     if (!description.trim()) found.description = t('common.required');
+    const price = prix.trim() === '' ? null : Number(prix.replace(',', '.'));
+    if (price !== null && (!Number.isFinite(price) || price < 0)) found.prix = t('animal.prixInvalid');
     setErrors(found);
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
-      await api.post('/events', { date, description: description.trim() });
+      await api.post('/events', { date, description: description.trim(), prix: price });
       toast.success(t('events.created'));
       setDescription('');
+      setPrix('');
       onCreated();
     } catch (err) {
       toast.error(errorMessage(err, t));
@@ -42,7 +46,7 @@ export default function EventForm({ onCreated }) {
       <h2 id="event-form-title" className="text-lg font-semibold">
         {t('events.formTitle')}
       </h2>
-      <div className="grid gap-4 sm:grid-cols-[12rem_1fr_auto] sm:items-start">
+      <div className="grid gap-4 sm:grid-cols-[12rem_1fr_10rem_auto] sm:items-start">
         <Field label={t('common.date')} error={errors.date}>
           {(a11y) => <Input {...a11y} type="date" required value={date} onChange={(e) => setDate(e.target.value)} />}
         </Field>
@@ -55,6 +59,20 @@ export default function EventForm({ onCreated }) {
               placeholder={t('events.descriptionPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={`${t('events.prix')} (${t('common.currency')})`} optional error={errors.prix}>
+          {(a11y) => (
+            <Input
+              {...a11y}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              className="num"
+              value={prix}
+              onChange={(e) => setPrix(e.target.value)}
             />
           )}
         </Field>

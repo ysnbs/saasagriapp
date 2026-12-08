@@ -13,10 +13,11 @@
     "closeMenu": "Fermer le menu",
     "logout": "Se déconnecter",
     "language": "Langue",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "bilan": "Bilan"
   },
   "common": {
-    "currency": "MAD",
+    "currency": "DT",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "close": "Fermer",
@@ -110,7 +111,7 @@
     "category": "Catégorie",
     "etat": "État",
     "prix": "Prix d'achat",
-    "prixHint": "En dirhams. Laissez vide si l'animal est né à la ferme.",
+    "prixHint": "En dinars. Laissez vide si l'animal est né à la ferme.",
     "prixInvalid": "Entrez un prix positif.",
     "createdAt": "Ajouté le",
     "addTitle": "Ajouter un animal",
@@ -127,7 +128,10 @@
     "vaccinations": "Vaccinations",
     "naissances": "Naissances",
     "createdWithBirth_one": "Animal ajouté et {{count}} naissance enregistrée.",
-    "createdWithBirth_other": "Animal ajouté et {{count}} naissances enregistrées."
+    "createdWithBirth_other": "Animal ajouté et {{count}} naissances enregistrées.",
+    "prixVente": "Prix de vente",
+    "dateVente": "Date de vente",
+    "prixVenteHint": "En dinars. Compté dans le bilan des ventes."
   },
   "birth": {
     "title": "Naissance",
@@ -183,7 +187,9 @@
     "descriptionPlaceholder": "Ex. : visite du vétérinaire, achat de foin",
     "empty": "Aucun événement noté",
     "emptyHint": "Utilisez le formulaire pour noter le premier événement.",
-    "created": "Événement ajouté."
+    "created": "Événement ajouté.",
+    "prix": "Prix",
+    "prixHint": "Facultatif. Compté comme dépense dans le bilan."
   },
   "archive": {
     "title": "Morts & vendus",
@@ -193,10 +199,30 @@
     "byCategory": "Par catégorie",
     "tableTitle": "Registre des sorties",
     "empty": "Aucun animal mort ou vendu",
-    "emptyHint": "Quand vous passez un animal à « Vendu » ou « Mort », il apparaît ici."
+    "emptyHint": "Quand vous passez un animal à « Vendu » ou « Mort », il apparaît ici.",
+    "salePrice": "Vendu"
   },
   "notFound": {
     "title": "Page introuvable",
     "back": "Retour à l'accueil"
+  },
+  "bilan": {
+    "title": "Bilan",
+    "subtitle": "Achats, ventes et dépenses du troupeau, en dinars.",
+    "all": "Depuis le début",
+    "year": "Cette année ({{year}})",
+    "month": "Ce mois ({{month}})",
+    "achats": "Achats",
+    "ventes": "Ventes",
+    "evenements": "Dépenses (événements)",
+    "resultat": "Résultat",
+    "resultatHint": "Ventes − achats − dépenses",
+    "achatsCount_one": "{{count}} animal acheté",
+    "achatsCount_other": "{{count}} animaux achetés",
+    "ventesCount_one": "{{count}} animal vendu",
+    "ventesCount_other": "{{count}} animaux vendus",
+    "evenementsCount_one": "{{count}} événement",
+    "evenementsCount_other": "{{count}} événements",
+    "note": "Les achats sont comptés à la date d'ajout de l'animal, les ventes à leur date de vente."
   }
 }

@@ -8,15 +8,16 @@
     "vaccinations": "التلقيحات",
     "naissances": "الولادات",
     "events": "الأحداث",
-    "archive": "النافقة والمباعة",
+    "archive": "ميت و مباع",
     "menu": "القائمة",
     "closeMenu": "إغلاق القائمة",
     "logout": "تسجيل الخروج",
     "language": "اللغة",
-    "main": "التنقل الرئيسي"
+    "main": "التنقل الرئيسي",
+    "bilan": "الحصيلة"
   },
   "common": {
-    "currency": "درهم",
+    "currency": "د.ت",
     "save": "حفظ",
     "cancel": "إلغاء",
     "close": "إغلاق",
@@ -54,10 +55,10 @@
     "etat": {
       "nouveau": "جديد",
       "achete": "مُشترى",
-      "vendu": "مُباع",
+      "vendu": "مباع",
       "enceinte": "حامل",
       "allaitante": "مُرضِعة",
-      "mort": "نافق"
+      "mort": "ميت"
     }
   },
   "errors": {
@@ -114,7 +115,7 @@
     "category": "الصنف",
     "etat": "الحالة",
     "prix": "ثمن الشراء",
-    "prixHint": "بالدرهم. اتركه فارغًا إذا وُلد الحيوان في المزرعة.",
+    "prixHint": "بالدينار. اتركه فارغًا إذا وُلد الحيوان في المزرعة.",
     "prixInvalid": "أدخل ثمنًا موجبًا.",
     "createdAt": "أُضيف في",
     "addTitle": "إضافة حيوان",
@@ -139,7 +140,10 @@
     "createdWithBirth_two": "تمت إضافة الحيوان وتسجيل مولودين.",
     "createdWithBirth_few": "تمت إضافة الحيوان وتسجيل {{count}} مواليد.",
     "createdWithBirth_many": "تمت إضافة الحيوان وتسجيل {{count}} مولودًا.",
-    "createdWithBirth_other": "تمت إضافة الحيوان وتسجيل {{count}} مولود."
+    "createdWithBirth_other": "تمت إضافة الحيوان وتسجيل {{count}} مولود.",
+    "prixVente": "سعر البيع",
+    "dateVente": "تاريخ البيع",
+    "prixVenteHint": "بالدينار. يُحتسب في حصيلة المبيعات."
   },
   "birth": {
     "title": "ولادة",
@@ -203,20 +207,54 @@
     "descriptionPlaceholder": "مثال: زيارة البيطري، شراء التبن",
     "empty": "لا توجد أحداث مدوّنة",
     "emptyHint": "استعمل الاستمارة لتدوين أول حدث.",
-    "created": "تمت إضافة الحدث."
+    "created": "تمت إضافة الحدث.",
+    "prix": "السعر",
+    "prixHint": "اختياري. يُحتسب كمصروف في الحصيلة."
   },
   "archive": {
-    "title": "النافقة والمباعة",
+    "title": "ميت و مباع",
     "subtitle": "الحيوانات التي خرجت من القطيع.",
     "total": "حيوانات خرجت",
     "byEtat": "حسب الحالة",
     "byCategory": "حسب الصنف",
     "tableTitle": "سجل الخروج",
-    "empty": "لا توجد حيوانات نافقة أو مباعة",
-    "emptyHint": "عندما تغيّر حالة حيوان إلى «مُباع» أو «نافق»، يظهر هنا."
+    "empty": "لا توجد حيوانات ميتة أو مباعة",
+    "emptyHint": "عندما تغيّر حالة حيوان إلى «مباع» أو «ميت»، يظهر هنا.",
+    "salePrice": "مباع"
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
     "back": "العودة إلى الرئيسية"
+  },
+  "bilan": {
+    "title": "الحصيلة",
+    "subtitle": "مشتريات القطيع ومبيعاته ومصاريفه، بالدينار.",
+    "all": "منذ البداية",
+    "year": "هذه السنة ({{year}})",
+    "month": "هذا الشهر ({{month}})",
+    "achats": "المشتريات",
+    "ventes": "المبيعات",
+    "evenements": "المصاريف (الأحداث)",
+    "resultat": "النتيجة",
+    "resultatHint": "المبيعات − المشتريات − المصاريف",
+    "achatsCount_zero": "لا حيوان مشترى",
+    "achatsCount_one": "حيوان واحد مشترى",
+    "achatsCount_two": "حيوانان مشتريان",
+    "achatsCount_few": "{{count}} حيوانات مشتراة",
+    "achatsCount_many": "{{count}} حيوانًا مشترى",
+    "achatsCount_other": "{{count}} حيوان مشترى",
+    "ventesCount_zero": "لا حيوان مباع",
+    "ventesCount_one": "حيوان واحد مباع",
+    "ventesCount_two": "حيوانان مباعان",
+    "ventesCount_few": "{{count}} حيوانات مباعة",
+    "ventesCount_many": "{{count}} حيوانًا مباعًا",
+    "ventesCount_other": "{{count}} حيوان مباع",
+    "evenementsCount_zero": "لا حدث",
+    "evenementsCount_one": "حدث واحد",
+    "evenementsCount_two": "حدثان",
+    "evenementsCount_few": "{{count}} أحداث",
+    "evenementsCount_many": "{{count}} حدثًا",
+    "evenementsCount_other": "{{count}} حدث",
+    "note": "تُحتسب المشتريات بتاريخ إضافة الحيوان، والمبيعات بتاريخ بيعها."
   }
 }

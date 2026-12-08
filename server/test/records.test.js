@@ -113,7 +113,22 @@ describe('events', () => {
     const res = await request(app).post('/api/events').set(AUTH).send({ date: '2026-05-01', description: 'Tonte' });
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ id: 1, date: '2026-05-01', description: 'Tonte' });
-    expect(query.mock.calls[0][1]).toEqual([USER, '2026-05-01', 'Tonte']);
+    expect(query.mock.calls[0][1]).toEqual([USER, '2026-05-01', 'Tonte', null]);
+  });
+
+  it('POST /api/events stores an optional price', async () => {
+    query.mockResolvedValue({ rows: [{ id: 2, date: '2026-05-02', description: 'Foin', prix: 350 }] });
+    const res = await request(app).post('/api/events').set(AUTH)
+      .send({ date: '2026-05-02', description: 'Foin', prix: 350 });
+    expect(res.status).toBe(201);
+    expect(query.mock.calls[0][1]).toEqual([USER, '2026-05-02', 'Foin', 350]);
+  });
+
+  it('POST /api/events rejects a negative price', async () => {
+    const res = await request(app).post('/api/events').set(AUTH)
+      .send({ date: '2026-05-02', description: 'Foin', prix: -5 });
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
   });
 
   it('POST /api/events rejects a bad date with 400', async () => {

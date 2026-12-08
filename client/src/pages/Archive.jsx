@@ -76,7 +76,7 @@ export default function Archive() {
         ) : list.length === 0 ? (
           <EmptyState title={t('archive.empty')} hint={t('archive.emptyHint')} />
         ) : (
-          <AnimalTable animals={list} renderActions={renderActions} caption={t('archive.tableTitle')} />
+          <AnimalTable animals={list} renderActions={renderActions} caption={t('archive.tableTitle')} showSale />
         )}
       </section>
 

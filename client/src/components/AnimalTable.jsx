@@ -8,8 +8,9 @@ import { EtatBadge } from './ui/EtatBadge.jsx';
  * Animals as a table on md+ and as stacked cards on phones.
  * `renderActions(animal)` supplies the row's buttons, so the home page and the archive
  * can offer different actions without flags on this component.
+ * `showSale` adds the sale price and date (archive page).
  */
-function AnimalTable({ animals, renderActions, caption }) {
+function AnimalTable({ animals, renderActions, caption, showSale = false }) {
   const { t } = useTranslation();
   const fmt = useFormat();
 
@@ -25,6 +26,7 @@ function AnimalTable({ animals, renderActions, caption }) {
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.sex')}</th>
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.etat')}</th>
               <th scope="col" className="px-3 py-3 text-end font-medium">{t('animal.prix')}</th>
+              {showSale ? <th scope="col" className="px-3 py-3 text-end font-medium">{t('animal.prixVente')}</th> : null}
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.createdAt')}</th>
               <th scope="col" className="px-4 py-3 text-end font-medium">
                 <span className="sr-only">{t('common.actions')}</span>
@@ -39,6 +41,18 @@ function AnimalTable({ animals, renderActions, caption }) {
                 <td className="px-3 py-2 text-bark">{t(`enum.sex.${a.sex}`)}</td>
                 <td className="px-3 py-2"><EtatBadge etat={a.etat} /></td>
                 <td className="num px-3 py-2 text-end text-bark whitespace-nowrap">{fmt.price(a.prix_achat)}</td>
+                {showSale ? (
+                  <td className="num px-3 py-2 text-end whitespace-nowrap">
+                    {a.etat === 'vendu' ? (
+                      <>
+                        <span className="text-soil">{fmt.price(a.prix_vente)}</span>
+                        <span className="block text-xs text-lichen">{fmt.date(a.date_vente)}</span>
+                      </>
+                    ) : (
+                      <span className="text-lichen">—</span>
+                    )}
+                  </td>
+                ) : null}
                 <td className="num px-3 py-2 text-lichen whitespace-nowrap">{fmt.date(a.created_at)}</td>
                 <td className="px-2 py-1">
                   <div className="flex justify-end gap-0.5">{renderActions(a)}</div>
@@ -62,6 +76,11 @@ function AnimalTable({ animals, renderActions, caption }) {
               </div>
               <EarTag category={a.category} className="shrink-0" />
             </div>
+            {showSale && a.etat === 'vendu' ? (
+              <p className="num text-sm text-bark">
+                {t('animal.prixVente')} : <span className="font-semibold text-soil">{fmt.price(a.prix_vente)}</span> · {fmt.date(a.date_vente)}
+              </p>
+            ) : null}
             <div className="flex items-center justify-between gap-2">
               <EtatBadge etat={a.etat} />
               <span className="num text-sm text-lichen">{fmt.date(a.created_at)}</span>

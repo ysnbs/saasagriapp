@@ -11,6 +11,7 @@ const LINKS = [
   { to: '/naissances', key: 'nav.naissances' },
   { to: '/evenements', key: 'nav.events' },
   { to: '/archive', key: 'nav.archive' },
+  { to: '/bilan', key: 'nav.bilan' },
 ];
 
 function Brand() {

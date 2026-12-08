@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { errorMessage } from '../lib/errors.js';
+import { todayISO } from '../lib/format.js';
 import { CATEGORIES, ETATS, FEMALE_ETATS, MAX_DESCENDANTS, SEXES } from '../lib/enums.js';
 import { Modal, ModalBody, ModalFooter } from './ui/Modal.jsx';
 import { Field, Input, Select } from './ui/Field.jsx';
@@ -15,16 +16,33 @@ function toForm(animal) {
     sex: animal?.sex ?? 'F',
     category: animal?.category ?? 'brebis',
     etat: animal?.etat ?? 'nouveau',
-    prix: animal?.prix_achat === null || animal?.prix_achat === undefined ? '' : String(animal.prix_achat),
+    prix: priceText(animal?.prix_achat),
+    prixVente: priceText(animal?.prix_vente),
+    dateVente: animal?.date_vente ?? '',
   };
+}
+
+function priceText(v) {
+  return v === null || v === undefined ? '' : String(v);
+}
+
+/** '' -> null, '12,5' -> 12.5 */
+function parsePrice(text) {
+  return text.trim() === '' ? null : Number(text.replace(',', '.'));
+}
+
+function invalidPrice(text) {
+  const p = parsePrice(text);
+  return p !== null && (!Number.isFinite(p) || p < 0);
 }
 
 function validate(form, birth, t) {
   const errors = {};
   if (!form.description.trim()) errors.description = t('common.required');
-  if (form.prix.trim() !== '') {
-    const p = Number(form.prix.replace(',', '.'));
-    if (!Number.isFinite(p) || p < 0) errors.prix = t('animal.prixInvalid');
+  if (invalidPrice(form.prix)) errors.prix = t('animal.prixInvalid');
+  if (form.etat === 'vendu') {
+    if (invalidPrice(form.prixVente)) errors.prixVente = t('animal.prixInvalid');
+    if (!form.dateVente) errors.dateVente = t('common.required');
   }
   if (birth) {
     const b = {};
@@ -74,7 +92,8 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
   }
 
   function onEtatChange(etat) {
-    update({ etat });
+    // A sale date defaults to today the first time the animal is marked sold.
+    update(etat === 'vendu' && !form.dateVente ? { etat, dateVente: todayISO() } : { etat });
     if (becomesAllaitante(etat) && !birth) {
       setBirth(initialBirth(mother, t));
     }
@@ -87,13 +106,18 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    const prix = form.prix.trim() === '' ? null : Number(form.prix.replace(',', '.'));
+    const prix = parsePrice(form.prix);
     const body = {
       description: form.description.trim(),
       sex: form.sex,
       category: form.category,
       etat: form.etat,
     };
+    // The server clears the sale fields for any etat other than vendu.
+    if (form.etat === 'vendu') {
+      body.prix_vente = parsePrice(form.prixVente);
+      body.date_vente = form.dateVente;
+    }
     setBusy(true);
     setSubmitError('');
     if (activeBirth) {
@@ -197,6 +221,30 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
               )}
             </Field>
           </div>
+
+          {form.etat === 'vendu' ? (
+            <div className="fade-in grid gap-4 rounded-card border border-furrow bg-trough/40 p-4 sm:grid-cols-2">
+              <Field label={`${t('animal.prixVente')} (${t('common.currency')})`} optional hint={t('animal.prixVenteHint')} error={errors.prixVente}>
+                {(a11y) => (
+                  <Input
+                    {...a11y}
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="0.01"
+                    className="num"
+                    value={form.prixVente}
+                    onChange={(e) => update({ prixVente: e.target.value })}
+                  />
+                )}
+              </Field>
+              <Field label={t('animal.dateVente')} error={errors.dateVente}>
+                {(a11y) => (
+                  <Input {...a11y} type="date" required max={todayISO()} value={form.dateVente} onChange={(e) => update({ dateVente: e.target.value })} />
+                )}
+              </Field>
+            </div>
+          ) : null}
 
           {showBirth ? (
             <BirthSection value={birth ?? initialBirth(mother, t)} onChange={setBirth} mother={mother} errors={errors.birth} />

@@ -14,6 +14,7 @@ const Vaccinations = lazy(() => import('./pages/Vaccinations.jsx'));
 const Naissances = lazy(() => import('./pages/Naissances.jsx'));
 const Events = lazy(() => import('./pages/Events.jsx'));
 const Archive = lazy(() => import('./pages/Archive.jsx'));
+const Bilan = lazy(() => import('./pages/Bilan.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="evenements" element={<Events />} />
                 <Route path="events" element={<Navigate to="/evenements" replace />} />
                 <Route path="archive" element={<Archive />} />
+                <Route path="bilan" element={<Bilan />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
