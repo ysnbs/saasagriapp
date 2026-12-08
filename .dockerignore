@@ -1,0 +1,45 @@
+# Dependencies and build outputs (rebuilt inside the image)
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.vite
+**/*.log
+npm-debug.log*
+
+# Secrets / local env
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+
+# VCS, editors, OS
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Deployment configs not needed in the image
+.vercel
+.azure
+api
+vercel.json
+render.yaml
+Dockerfile
+.dockerignore
+
+# Docs, tests, misc
+*.md
+**/test
+**/tests
+**/__tests__
+**/*.test.js
+**/*.spec.js
+**/playwright-report
+**/test-results
+supabase
+screenshots

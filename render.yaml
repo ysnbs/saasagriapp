@@ -1,0 +1,31 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Dashboard: New > Blueprint > select this repo. Render asks for every sync:false value.
+services:
+  - type: web
+    name: saasagriapp
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Runtime (server)
+      - key: DATABASE_URL # Supabase transaction pooler URI (port 6543)
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: PG_POOL_MAX
+        value: "3"
+      - key: NODE_ENV
+        value: production
+      # Build time (client). Render passes service env vars to `docker build`
+      # as build args, so these feed the matching ARGs in the Dockerfile.
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      # PORT: Render injects PORT=10000 by default; the image also defaults to 10000.
