@@ -1,0 +1,154 @@
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import request from 'supertest';
+import { AUTH, USER, scriptedClient } from './mocks.js';
+import { query, withTx } from '../src/db.js';
+
+vi.mock('@supabase/supabase-js', async () => (await import('./mocks.js')).supabaseMock());
+vi.mock('../src/db.js', () => ({ query: vi.fn(), withTx: vi.fn() }));
+
+let app;
+beforeAll(async () => {
+  process.env.SUPABASE_URL = 'https://example.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'anon';
+  app = (await import('../src/app.js')).createApp();
+});
+beforeEach(() => { query.mockReset(); withTx.mockReset(); });
+
+const mother = { id: 7, description: 'Blanchette', sex: 'F', category: 'brebis', etat: 'enceinte',
+  prix_achat: 120.5, created_at: '2026-01-01T00:00:00.000Z' };
+
+/** Runs withTx against a scripted client and returns that client. */
+function txWith(results) {
+  const client = scriptedClient(results);
+  withTx.mockImplementation((fn) => fn(client));
+  return client;
+}
+const sqlOf = (client) => client.query.mock.calls.map(([sql]) => sql.replace(/\s+/g, ' ').trim());
+
+describe('POST /api/animals', () => {
+  it('creates an animal for the current user and returns 201', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, etat: 'nouveau' }] });
+    const res = await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'Blanchette', sex: 'F', category: 'brebis', prix_achat: 120.5 });
+    expect(res.status).toBe(201);
+    expect(res.body.description).toBe('Blanchette');
+    expect(query.mock.calls[0][1]).toContain(USER);
+  });
+
+  it.each([
+    [{ sex: 'F', category: 'brebis' }, 'missing description'],
+    [{ description: 'x', sex: 'X', category: 'brebis' }, 'bad sex'],
+    [{ description: 'x', sex: 'F', category: 'chevre' }, 'bad category'],
+    [{ description: 'x', sex: 'F', category: 'veau', etat: 'perdu' }, 'bad etat'],
+    [{ description: 'x', sex: 'F', category: 'veau', prix_achat: 'cher' }, 'bad price'],
+  ])('rejects invalid body with 400 (%#: %s)', async (body) => {
+    const res = await request(app).post('/api/animals').set(AUTH).send(body);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeTruthy();
+    expect(res.body.details).toBeInstanceOf(Array);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /api/animals', () => {
+  it('rejects an unknown scope with 400', async () => {
+    const res = await request(app).get('/api/animals?scope=bogus').set(AUTH);
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 for an animal that is not the user\'s', async () => {
+    query.mockResolvedValue({ rows: [] });
+    const res = await request(app).get('/api/animals/99').set(AUTH);
+    expect(res.status).toBe(404);
+    expect(query.mock.calls[0][1]).toEqual([99, USER]);
+  });
+});
+
+describe('PUT /api/animals/:id with naissance', () => {
+  const body = {
+    ...mother, etat: 'allaitante',
+    naissance: { date: '2026-03-02', descendants: [
+      { description: 'Agneau 1', sex: 'M', category: 'brebis' },
+      { description: 'Agneau 2', sex: 'F', category: 'brebis' },
+    ] },
+  };
+
+  it('updates the mother and records the birth and children in one transaction', async () => {
+    const client = txWith([
+      { rows: [mother] },                                            // select mother (owned)
+      { rows: [{ ...mother, etat: 'allaitante' }] },                 // update mother
+      { rows: [{ id: 3, date: '2026-03-02', nombre_descendants: 2 }] }, // insert naissance
+      { rows: [{ id: 20, description: 'Agneau 1', sex: 'M', category: 'brebis' },
+               { id: 21, description: 'Agneau 2', sex: 'F', category: 'brebis' }] }, // insert children
+      { rows: [], rowCount: 2 },                                     // insert naissance_detailed
+    ]);
+
+    const res = await request(app).put('/api/animals/7').set(AUTH).send(body);
+
+    expect(res.status).toBe(200);
+    expect(withTx).toHaveBeenCalledTimes(1);
+    expect(query).not.toHaveBeenCalled();
+    const sql = sqlOf(client);
+    expect(sql[0]).toMatch(/^select .* from animals where id = \$1 and user_id = \$2 for update$/i);
+    expect(sql[1]).toMatch(/^update animals set/i);
+    expect(sql[2]).toMatch(/^insert into naissance /i);
+    expect(sql[3]).toMatch(/^insert into animals /i);
+    expect(sql[4]).toMatch(/^insert into naissance_detailed /i);
+
+    expect(client.query.mock.calls[2][1]).toEqual([7, '2026-03-02', 2]);
+    expect(client.query.mock.calls[3][1]).toEqual(
+      [USER, ['Agneau 1', 'Agneau 2'], ['M', 'F'], ['brebis', 'brebis']]);
+    expect(client.query.mock.calls[4][1]).toEqual([3, [20, 21]]);
+
+    expect(res.body).toEqual({
+      animal: { ...mother, etat: 'allaitante' },
+      naissance: { id: 3, date: '2026-03-02', nombre_descendants: 2, descendants: [
+        { id: 20, description: 'Agneau 1', sex: 'M', category: 'brebis' },
+        { id: 21, description: 'Agneau 2', sex: 'F', category: 'brebis' },
+      ] },
+    });
+  });
+
+  it('rejects a birth for a male with 400 and inserts nothing', async () => {
+    const client = txWith([{ rows: [{ ...mother, sex: 'M' }] }]);
+    const { sex, ...noSex } = body;
+    const res = await request(app).put('/api/animals/7').set(AUTH).send(noSex);
+    expect(res.status).toBe(400);
+    expect(sqlOf(client).some((s) => /^insert/i.test(s))).toBe(false);
+  });
+
+  it('rejects a birth when the resulting etat is not allaitante', async () => {
+    const client = txWith([{ rows: [mother] }]);
+    const res = await request(app).put('/api/animals/7').set(AUTH).send({ ...body, etat: 'enceinte' });
+    expect(res.status).toBe(400);
+    expect(sqlOf(client).some((s) => /^insert/i.test(s))).toBe(false);
+  });
+
+  it('rejects a birth with no descendants', async () => {
+    const res = await request(app).put('/api/animals/7').set(AUTH)
+      .send({ ...body, naissance: { date: '2026-03-02', descendants: [] } });
+    expect(res.status).toBe(400);
+    expect(withTx).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when the animal is not the user\'s', async () => {
+    txWith([{ rows: [] }]);
+    const res = await request(app).put('/api/animals/7').set(AUTH).send(body);
+    expect(res.status).toBe(404);
+  });
+
+  it('plain update returns { animal } without naissance', async () => {
+    txWith([{ rows: [mother] }, { rows: [{ ...mother, description: 'Neige' }] }]);
+    const res = await request(app).put('/api/animals/7').set(AUTH).send({ description: 'Neige' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ animal: { ...mother, description: 'Neige' } });
+  });
+});
+
+describe('DELETE /api/animals/:id', () => {
+  it('returns 204 when deleted, 404 otherwise', async () => {
+    query.mockResolvedValueOnce({ rowCount: 1, rows: [] }).mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    expect((await request(app).delete('/api/animals/7').set(AUTH)).status).toBe(204);
+    expect((await request(app).delete('/api/animals/7').set(AUTH)).status).toBe(404);
+  });
+});
