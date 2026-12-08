@@ -4,12 +4,15 @@ import { vi } from 'vitest';
 export const USER = '11111111-1111-1111-1111-111111111111';
 export const AUTH = { Authorization: 'Bearer good-token' };
 
-// Fake supabase.auth.getUser: only 'good-token' is valid.
-export const getUser = vi.fn(async (token) =>
-  token === 'good-token'
-    ? { data: { user: { id: USER } }, error: null }
-    : { data: { user: null }, error: { message: 'invalid JWT' } }
-);
+// Fake supabase.auth.getUser: only 'good-token' is valid; 'auth-down' simulates
+// Supabase Auth being unreachable (supabase-js returns a retryable error, no status).
+export const getUser = vi.fn(async (token) => {
+  if (token === 'good-token') return { data: { user: { id: USER } }, error: null };
+  if (token === 'auth-down') {
+    return { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'fetch failed', status: 0 } };
+  }
+  return { data: { user: null }, error: { name: 'AuthApiError', message: 'invalid JWT', status: 403 } };
+});
 
 export const supabaseMock = () => ({ createClient: () => ({ auth: { getUser } }) });
 

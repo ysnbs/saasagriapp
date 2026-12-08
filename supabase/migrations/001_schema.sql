@@ -23,7 +23,9 @@ create table if not exists public.animals (
   category    public.category_t not null,
   etat        public.etat_t not null default 'nouveau',
   prix_achat  numeric(10, 2) check (prix_achat is null or prix_achat >= 0),
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  -- enceinte / allaitante only make sense for a female
+  constraint animals_female_only_etat check (etat not in ('enceinte', 'allaitante') or sex = 'F')
 );
 
 create table if not exists public.naissance (

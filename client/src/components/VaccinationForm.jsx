@@ -22,6 +22,7 @@ export default function VaccinationForm({ open, onClose, onSaved, preselectId })
   const [selected, setSelected] = useState(() => new Set(preselectId ? [preselectId] : []));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -35,17 +36,18 @@ export default function VaccinationForm({ open, onClose, onSaved, preselectId })
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    const body =
-      ids.length === list.length
-        ? { date, description: description.trim(), all: true }
-        : { date, description: description.trim(), animal_ids: ids };
+    // Always send the explicit ids the user saw, never `all: true`: an animal added
+    // elsewhere since the form opened must not be vaccinated without being shown.
+    const body = { date, description: description.trim(), animal_ids: ids };
+    setSubmitError('');
     setBusy(true);
     try {
       await api.post('/vaccinations', body);
       toast.success(t('vacc.created'));
       onSaved();
     } catch (err) {
-      toast.error(errorMessage(err, t));
+      // Shown inline: toasts sit under the modal's top layer and would be hidden.
+      setSubmitError(errorMessage(err, t));
     } finally {
       setBusy(false);
     }
@@ -85,6 +87,11 @@ export default function VaccinationForm({ open, onClose, onSaved, preselectId })
               error={errors.animals}
             />
           )}
+          {submitError ? (
+            <p role="alert" className="rounded-control bg-rust-wash px-3 py-2 text-sm text-rust">
+              {submitError}
+            </p>
+          ) : null}
         </ModalBody>
         <ModalFooter>
           <Button variant="secondary" onClick={onClose} disabled={busy}>

@@ -31,13 +31,26 @@
     "actions": "الإجراءات",
     "optional": "اختياري",
     "clearFilter": "عرض الكل",
-    "required": "هذا الحقل إلزامي."
+    "required": "هذا الحقل إلزامي.",
+    "animalNotFound": "الحيوان غير موجود — ربما تم حذفه."
   },
   "enum": {
-    "category": { "brebis": "نعجة", "veau": "عجل" },
-    "categoryPlural": { "brebis": "النعاج", "veau": "العجول" },
-    "sex": { "M": "ذكر", "F": "أنثى" },
-    "sexPlural": { "M": "ذكور", "F": "إناث" },
+    "category": {
+      "brebis": "نعجة",
+      "veau": "عجل"
+    },
+    "categoryPlural": {
+      "brebis": "النعاج",
+      "veau": "العجول"
+    },
+    "sex": {
+      "M": "ذكر",
+      "F": "أنثى"
+    },
+    "sexPlural": {
+      "M": "ذكور",
+      "F": "إناث"
+    },
     "etat": {
       "nouveau": "جديد",
       "achete": "مُشترى",

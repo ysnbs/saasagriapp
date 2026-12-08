@@ -10,7 +10,10 @@ const listQuery = z.object({ mere: id.optional() });
 router.get('/', async (req, res) => {
   const { mere } = listQuery.parse(req.query);
   const { rows } = await query(
-    `select n.id, n.date, n.nombre_descendants,
+    // nombre_descendants is counted from the linked children, so it stays right
+    // when a child record is later deleted.
+    `select n.id, n.date,
+            (select count(*)::int from naissance_detailed nd where nd.id_naissance = n.id) as nombre_descendants,
             json_build_object('id', m.id, 'description', m.description) as mere,
             coalesce((
               select json_agg(json_build_object('id', c.id, 'description', c.description,

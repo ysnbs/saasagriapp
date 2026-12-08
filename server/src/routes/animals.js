@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTx } from '../db.js';
-import { isoDate, sex, category, etat, id, httpError } from '../validation.js';
+import { isoDate, sex, category, etat, id, httpError, FEMALE_ONLY_ETATS, femaleOnlyMessage } from '../validation.js';
 
 const router = Router();
 
@@ -51,6 +51,7 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const a = animalFields.parse(req.body);
+  if (a.sex === 'M' && FEMALE_ONLY_ETATS.includes(a.etat)) throw httpError(400, femaleOnlyMessage);
   const { rows } = await query(
     `insert into animals (user_id, description, sex, category, etat, prix_achat)
      values ($1, $2, $3, $4, $5, $6) returning ${COLUMNS}`,
@@ -67,6 +68,10 @@ router.put('/:id', async (req, res) => {
     const { rows: [current] } = await client.query(
       `select ${COLUMNS} from animals where id = $1 and user_id = $2 for update`, [animalId, req.userId]);
     if (!current) throw httpError(404, 'Animal not found');
+
+    if ((fields.sex ?? current.sex) === 'M' && FEMALE_ONLY_ETATS.includes(fields.etat ?? current.etat)) {
+      throw httpError(400, femaleOnlyMessage);
+    }
 
     if (naissance && ((fields.sex ?? current.sex) !== 'F' || (fields.etat ?? current.etat) !== 'allaitante')) {
       throw httpError(400, 'A birth can only be recorded for a female whose etat is allaitante');

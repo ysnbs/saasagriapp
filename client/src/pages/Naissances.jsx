@@ -21,7 +21,7 @@ export default function Naissances() {
       {filter.id ? (
         <FilterBanner
           animal={filter.animal}
-          text={filter.animal ? t('naiss.forMother', { name: filter.animal.description }) : t('common.loading')}
+          text={filter.animal ? t('naiss.forMother', { name: filter.animal.description }) : filter.error ? t('common.animalNotFound') : t('common.loading')}
           clearTo="/naissances"
         />
       ) : null}

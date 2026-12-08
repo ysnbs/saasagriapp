@@ -30,7 +30,7 @@ export default function Vaccinations() {
       {filter.id ? (
         <FilterBanner
           animal={filter.animal}
-          text={filter.animal ? t('vacc.forAnimal', { name: filter.animal.description }) : t('common.loading')}
+          text={filter.animal ? t('vacc.forAnimal', { name: filter.animal.description }) : filter.error ? t('common.animalNotFound') : t('common.loading')}
           clearTo="/vaccinations"
         />
       ) : null}

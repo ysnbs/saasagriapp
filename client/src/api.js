@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, body, { signal } = {}) {
+async function request(method, path, body, { signal, retried = false } = {}) {
   const headers = { Accept: 'application/json' };
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -44,7 +44,11 @@ async function request(method, path, body, { signal } = {}) {
 
   if (!res.ok) {
     if (res.status === 401) {
-      // Session expired or revoked: drop it so the router sends the user to /login.
+      // Try one refresh first; only a second 401 means the session is really gone.
+      if (!retried) {
+        const { error } = await supabase.auth.refreshSession();
+        if (!error) return request(method, path, body, { signal, retried: true });
+      }
       supabase.auth.signOut().catch(() => {});
     }
     throw new ApiError(payload?.error || res.statusText || 'error', res.status, payload?.details);

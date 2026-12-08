@@ -31,6 +31,11 @@ describe('auth and health', () => {
     expect(res.status).toBe(401);
   });
 
+  it('returns 503, not 401, when Supabase Auth is unreachable', async () => {
+    const res = await request(app).get('/api/stats').set('Authorization', 'Bearer auth-down');
+    expect(res.status).toBe(503);
+  });
+
   it('accepts a valid token', async () => {
     const res = await request(app).get('/api/events').set(AUTH);
     expect(res.status).toBe(200);

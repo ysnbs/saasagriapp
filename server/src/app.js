@@ -10,6 +10,22 @@ import naissances from './routes/naissances.js';
 import vaccinations from './routes/vaccinations.js';
 import events from './routes/events.js';
 
+// Origins the browser may call for Supabase Auth: *.supabase.co plus the configured
+// project URL, so a custom domain or a local/self-hosted Supabase also works.
+function supabaseOrigins() {
+  const origins = new Set(['https://*.supabase.co', 'wss://*.supabase.co']);
+  for (const raw of [process.env.SUPABASE_URL, process.env.VITE_SUPABASE_URL]) {
+    try {
+      const url = new URL(raw);
+      origins.add(url.origin);
+      origins.add(`${url.protocol === 'http:' ? 'ws' : 'wss'}://${url.host}`);
+    } catch {
+      // unset or invalid: keep the defaults
+    }
+  }
+  return [...origins];
+}
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -18,7 +34,7 @@ export function createApp() {
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
-        'connect-src': ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co'],
+        'connect-src': ["'self'", ...supabaseOrigins()],
         'img-src': ["'self'", 'data:', 'blob:'],
       },
     },

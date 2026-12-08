@@ -50,6 +50,22 @@ describe('POST /api/animals', () => {
   });
 });
 
+describe('female-only états', () => {
+  it('rejects creating a male that is enceinte', async () => {
+    const res = await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'Bélier', sex: 'M', category: 'brebis', etat: 'enceinte' });
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('rejects switching a pregnant ewe to male without changing its etat', async () => {
+    const client = txWith([{ rows: [{ ...mother, etat: 'enceinte' }] }]);
+    const res = await request(app).put('/api/animals/7').set(AUTH).send({ sex: 'M' });
+    expect(res.status).toBe(400);
+    expect(sqlOf(client).some((s) => /^update/i.test(s))).toBe(false);
+  });
+});
+
 describe('GET /api/animals', () => {
   it('rejects an unknown scope with 400', async () => {
     const res = await request(app).get('/api/animals?scope=bogus').set(AUTH);

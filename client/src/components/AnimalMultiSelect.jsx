@@ -22,7 +22,8 @@ export default function AnimalMultiSelect({ animals, value, onChange, label, err
     return q ? animals.filter((a) => normalize(a.description).includes(q)) : animals;
   }, [animals, deferred]);
 
-  const allSelected = animals.length > 0 && animals.every((a) => value.has(a.id));
+  // "Select all" acts on the animals currently shown, so a search narrows it.
+  const allSelected = visible.length > 0 && visible.every((a) => value.has(a.id));
 
   function toggle(id) {
     const next = new Set(value);
@@ -32,7 +33,12 @@ export default function AnimalMultiSelect({ animals, value, onChange, label, err
   }
 
   function toggleAll() {
-    onChange(allSelected ? new Set() : new Set(animals.map((a) => a.id)));
+    const next = new Set(value);
+    for (const a of visible) {
+      if (allSelected) next.delete(a.id);
+      else next.add(a.id);
+    }
+    onChange(next);
   }
 
   if (animals.length === 0) {

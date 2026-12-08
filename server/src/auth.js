@@ -18,7 +18,15 @@ export async function requireAuth(req, res, next) {
   if (!match) return res.status(401).json({ error: 'Missing bearer token' });
   try {
     const { data, error } = await client().auth.getUser(match[1]);
-    if (error || !data?.user) return res.status(401).json({ error: 'Invalid or expired token' });
+    if (error) {
+      // Only a rejected token is a 401; network/5xx failures from Supabase Auth are a 503
+      // so the client does not sign the user out during a temporary outage.
+      const rejected = error.status === 401 || error.status === 403 || error.name === 'AuthApiError';
+      return rejected
+        ? res.status(401).json({ error: 'Invalid or expired token' })
+        : res.status(503).json({ error: 'Authentication service unavailable' });
+    }
+    if (!data?.user) return res.status(401).json({ error: 'Invalid or expired token' });
     req.userId = data.user.id;
     next();
   } catch (err) {
