@@ -85,7 +85,10 @@
     "invalid": "E-mail ou mot de passe incorrect.",
     "error": "Connexion impossible. Réessayez dans un instant.",
     "heroTitle": "Votre élevage, bien tenu.",
-    "heroText": "Animaux, naissances, vaccinations et bilan, au même endroit, sur le téléphone comme sur l'ordinateur."
+    "heroText": "Animaux, naissances, vaccinations et bilan, au même endroit, sur le téléphone comme sur l'ordinateur.",
+    "noAccount": "Pas encore de compte ?",
+    "toSignup": "Créer un compte",
+    "notConfirmed": "Confirmez d'abord votre adresse : ouvrez le lien reçu par e-mail."
   },
   "stats": {
     "total": "Animaux au troupeau",
@@ -229,5 +232,30 @@
     "evenementsCount_one": "{{count}} événement",
     "evenementsCount_other": "{{count}} événements",
     "note": "Les achats sont comptés à la date d'ajout de l'animal, les ventes à leur date de vente."
+  },
+  "signup": {
+    "title": "Créer un compte",
+    "subtitle": "Un compte par élevage. Votre troupeau reste privé.",
+    "confirm": "Confirmer le mot de passe",
+    "passwordHint_one": "Au moins {{count}} caractère.",
+    "passwordHint_other": "Au moins {{count}} caractères.",
+    "submit": "Créer mon compte",
+    "submitting": "Création…",
+    "haveAccount": "Déjà un compte ?",
+    "toLogin": "Se connecter",
+    "mismatch": "Les deux mots de passe ne correspondent pas.",
+    "weak_one": "Le mot de passe doit contenir au moins {{count}} caractère.",
+    "weak_other": "Le mot de passe doit contenir au moins {{count}} caractères.",
+    "exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
+    "rateLimit": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "disabled": "Les inscriptions sont fermées pour le moment.",
+    "badEmail": "Adresse e-mail invalide.",
+    "error": "Inscription impossible. Réessayez dans un instant.",
+    "checkTitle": "Vérifiez votre boîte mail",
+    "checkBody": "Nous avons envoyé un lien de confirmation à",
+    "checkHint": "Ouvrez-le pour activer votre compte. Pensez à regarder dans les spams.",
+    "resend": "Renvoyer l'e-mail",
+    "resent": "E-mail de confirmation renvoyé.",
+    "otherEmail": "Utiliser une autre adresse"
   }
 }

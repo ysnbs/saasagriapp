@@ -7,6 +7,7 @@ import { Loading } from './components/ui/States.jsx';
 import Layout from './components/Layout.jsx';
 import ConfigError from './pages/ConfigError.jsx';
 import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
 import Home from './pages/Home.jsx';
 
 // Secondary pages are split out so the phone loads the home screen first.
@@ -27,6 +28,7 @@ export default function App() {
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
               <Route
                 element={
                   <RequireAuth>

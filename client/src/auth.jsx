@@ -26,6 +26,11 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       ready: session !== undefined,
       signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
+      // The confirmation link comes back to this app, which picks the session up from the URL.
+      signUp: (email, password) =>
+        supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/` } }),
+      resendConfirmation: (email) =>
+        supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/` } }),
       signOut: () => supabase.auth.signOut(),
     }),
     [session],
