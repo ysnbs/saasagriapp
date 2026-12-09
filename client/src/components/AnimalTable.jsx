@@ -25,6 +25,7 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.category')}</th>
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.sex')}</th>
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.etat')}</th>
+              <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.etatChangedAt')}</th>
               <th scope="col" className="px-3 py-3 text-end font-medium">{t('animal.prix')}</th>
               {showSale ? <th scope="col" className="px-3 py-3 text-end font-medium">{t('animal.prixVente')}</th> : null}
               <th scope="col" className="px-3 py-3 text-start font-medium">{t('animal.createdAt')}</th>
@@ -40,6 +41,7 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
                 <td className="px-3 py-2"><EarTag category={a.category} /></td>
                 <td className="px-3 py-2 text-bark">{t(`enum.sex.${a.sex}`)}</td>
                 <td className="px-3 py-2"><EtatBadge etat={a.etat} /></td>
+                <td className="num px-3 py-2 text-bark whitespace-nowrap">{fmt.date(a.etat_changed_at)}</td>
                 <td className="num px-3 py-2 text-end text-bark whitespace-nowrap">{fmt.price(a.prix_achat)}</td>
                 {showSale ? (
                   <td className="num px-3 py-2 text-end whitespace-nowrap">
@@ -82,8 +84,13 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
               </p>
             ) : null}
             <div className="flex items-center justify-between gap-2">
-              <EtatBadge etat={a.etat} />
-              <span className="num text-sm text-lichen">{fmt.date(a.created_at)}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <EtatBadge etat={a.etat} />
+                {a.etat_changed_at ? (
+                  <span className="num text-sm text-bark">{t('animal.etatSince', { date: fmt.date(a.etat_changed_at) })}</span>
+                ) : null}
+              </span>
+              <span className="num shrink-0 text-sm text-lichen">{t('animal.createdAt')} {fmt.date(a.created_at)}</span>
             </div>
             <div className="-mx-2 -mb-2 flex flex-wrap gap-1 border-t border-furrow pt-2">{renderActions(a)}</div>
           </li>

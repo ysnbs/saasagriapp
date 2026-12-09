@@ -88,7 +88,8 @@
     "heroText": "Animaux, naissances, vaccinations et bilan, au même endroit, sur le téléphone comme sur l'ordinateur.",
     "noAccount": "Pas encore de compte ?",
     "toSignup": "Créer un compte",
-    "notConfirmed": "Confirmez d'abord votre adresse : ouvrez le lien reçu par e-mail."
+    "notConfirmed": "Confirmez d'abord votre adresse : ouvrez le lien reçu par e-mail.",
+    "forgot": "Mot de passe oublié ?"
   },
   "stats": {
     "total": "Animaux au troupeau",
@@ -139,7 +140,9 @@
     "createdWithBirth_other": "Animal ajouté et {{count}} naissances enregistrées.",
     "prixVente": "Prix de vente",
     "dateVente": "Date de vente",
-    "prixVenteHint": "En dinars. Compté dans le bilan des ventes."
+    "prixVenteHint": "En dinars. Compté dans le bilan des ventes.",
+    "etatChangedAt": "État depuis le",
+    "etatSince": "depuis le {{date}}"
   },
   "birth": {
     "title": "Naissance",
@@ -257,5 +260,28 @@
     "resend": "Renvoyer l'e-mail",
     "resent": "E-mail de confirmation renvoyé.",
     "otherEmail": "Utiliser une autre adresse"
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "subtitle": "Indiquez votre adresse : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "submit": "Envoyer le lien",
+    "submitting": "Envoi…",
+    "sentBody": "Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé à",
+    "sentHint": "Le lien est valable une heure. Pensez à regarder dans les spams.",
+    "backToLogin": "Retour à la connexion",
+    "error": "Envoi impossible. Réessayez dans un instant."
+  },
+  "reset": {
+    "title": "Nouveau mot de passe",
+    "subtitle": "Choisissez un nouveau mot de passe pour",
+    "password": "Nouveau mot de passe",
+    "submit": "Enregistrer le mot de passe",
+    "submitting": "Enregistrement…",
+    "done": "Mot de passe modifié. Vous êtes connecté.",
+    "same": "Choisissez un mot de passe différent de l'ancien.",
+    "error": "Modification impossible. Demandez un nouveau lien.",
+    "invalidTitle": "Lien expiré ou invalide",
+    "invalidBody": "Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.",
+    "newLink": "Recevoir un nouveau lien"
   }
 }

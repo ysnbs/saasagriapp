@@ -50,9 +50,14 @@ export default function Login() {
           <Field label={t('login.email')}>
             {(a11y) => <Input {...a11y} name="email" type="email" autoComplete="email" inputMode="email" dir="ltr" required />}
           </Field>
-          <Field label={t('login.password')}>
-            {(a11y) => <Input {...a11y} name="password" type="password" autoComplete="current-password" dir="ltr" required />}
-          </Field>
+          <div className="flex flex-col gap-1.5">
+            <Field label={t('login.password')}>
+              {(a11y) => <Input {...a11y} name="password" type="password" autoComplete="current-password" dir="ltr" required />}
+            </Field>
+            <Link to="/forgot-password" className="self-end py-1 text-sm font-medium text-olive underline-offset-4 hover:underline">
+              {t('login.forgot')}
+            </Link>
+          </div>
           {error ? (
             <p role="alert" className="rounded-control bg-rust-wash px-3 py-2 text-sm text-rust">
               {error}

@@ -275,3 +275,23 @@ describe('DELETE /api/animals/:id', () => {
     expect((await request(app).delete('/api/animals/7').set(AUTH)).status).toBe(404);
   });
 });
+
+describe('etat_changed_at', () => {
+  it('is returned with the animals list (set by a database trigger)', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, etat_changed_at: '2026-12-01T08:00:00.000Z' }] });
+    const res = await request(app).get('/api/animals?scope=active').set(AUTH);
+    expect(res.status).toBe(200);
+    expect(query.mock.calls[0][0]).toContain('etat_changed_at');
+    expect(res.body[0].etat_changed_at).toBe('2026-12-01T08:00:00.000Z');
+  });
+
+  it('is never written by the API, so a client cannot backdate it', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, etat: 'nouveau' }] });
+    const res = await request(app).post('/api/animals').set(AUTH)
+      .send({ description: 'x', sex: 'F', category: 'brebis', etat_changed_at: '2000-01-01' });
+    expect(res.status).toBe(201);
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).not.toMatch(/insert[^)]*etat_changed_at/i);
+    expect(params).not.toContain('2000-01-01');
+  });
+});

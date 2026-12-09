@@ -29,6 +29,10 @@ export function AuthProvider({ children }) {
       // The confirmation link comes back to this app, which picks the session up from the URL.
       signUp: (email, password) =>
         supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/` } }),
+      // The reset link opens /reset-password with a short-lived recovery session.
+      requestPasswordReset: (email) =>
+        supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }),
+      updatePassword: (password) => supabase.auth.updateUser({ password }),
       resendConfirmation: (email) =>
         supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/` } }),
       signOut: () => supabase.auth.signOut(),

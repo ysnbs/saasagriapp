@@ -5,7 +5,7 @@ import { isoDate, sex, category, etat, id, httpError, FEMALE_ONLY_ETATS, femaleO
 
 const router = Router();
 
-const COLUMNS = 'id, description, sex, category, etat, prix_achat, prix_vente, date_vente, created_at';
+const COLUMNS = 'id, description, sex, category, etat, etat_changed_at, prix_achat, prix_vente, date_vente, created_at';
 const SCOPES = {
   active: "and etat not in ('vendu', 'mort')",
   archive: "and etat in ('vendu', 'mort')",
