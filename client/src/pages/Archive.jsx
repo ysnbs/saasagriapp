@@ -18,7 +18,7 @@ function ArchiveStats({ stats }) {
   const byCategory = stats.byCategory ?? {};
   const byCatEtat = stats.byCategoryEtat ?? {};
   return (
-    <section aria-label={t('archive.total')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-label={t('archive.total')} className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
       <HeroTile label={t('archive.total')} value={stats.total ?? 0} className="col-span-2">
         <ShareBar label={t('archive.byEtat')} segments={OUT_ETATS.map((e) => ({ key: e, label: t(`enum.etat.${e}`), value: byEtat[e] ?? 0 }))} />
       </HeroTile>

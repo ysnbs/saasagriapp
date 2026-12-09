@@ -10,7 +10,11 @@ export function ToastProvider({ children }) {
   const nextId = useRef(1);
   const { t } = useTranslation();
 
-  const dismiss = useCallback((id) => setToasts((list) => list.filter((x) => x.id !== id)), []);
+  // Mark as leaving first so the exit transition plays, then remove.
+  const dismiss = useCallback((id) => {
+    setToasts((list) => list.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), 200);
+  }, []);
 
   const push = useCallback(
     (tone, message) => {
@@ -37,6 +41,7 @@ export function ToastProvider({ children }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
+            data-leaving={toast.leaving || undefined}
             className={`toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-card px-4 py-3 shadow-[var(--shadow-float)] ${
               toast.tone === 'error' ? 'bg-rust text-white' : 'bg-soil text-pasture'
             }`}

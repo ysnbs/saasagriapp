@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.jsx';
+import { usePresence } from '../../lib/motion.js';
 
 /**
  * Native <dialog> modal: focus trap, Escape and inert background come from the platform.
@@ -11,6 +12,8 @@ export function Modal({ open, onClose, title, children }) {
   const ref = useRef(null);
   const titleId = useId();
   const { t } = useTranslation();
+  // Content stays rendered while the closing animation plays (see dialog.modal in index.css).
+  const present = usePresence(open, 220);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -32,7 +35,7 @@ export function Modal({ open, onClose, title, children }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {open ? (
+      {present ? (
         <div className="flex max-h-[inherit] flex-col">
           <div className="flex items-center justify-between gap-4 border-b border-furrow px-5 py-3">
             <h2 id={titleId} className="text-xl font-semibold text-soil">

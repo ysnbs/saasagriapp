@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '../lib/format.js';
 import { EarTag } from './ui/EarTag.jsx';
 import { CATEGORIES } from '../lib/enums.js';
+import { useCountUp } from '../lib/motion.js';
 
 const SEGMENT_TONE = { brebis: 'bg-straw', veau: 'bg-slate', vendu: 'bg-bark', mort: 'bg-rust' };
 
@@ -11,7 +12,7 @@ export function ShareBar({ label, segments }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0);
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex h-3 overflow-hidden rounded-full bg-trough" role="img" aria-label={`${label}: ${segments.map((s) => `${s.label} ${s.value}`).join(', ')}`}>
+      <div className="bar-reveal flex h-3 overflow-hidden rounded-full bg-trough" role="img" aria-label={`${label}: ${segments.map((s) => `${s.label} ${s.value}`).join(', ')}`}>
         {total > 0
           ? segments.map((s) =>
               s.value > 0 ? (
@@ -34,16 +35,23 @@ export function ShareBar({ label, segments }) {
 }
 
 export function Tile({ className = '', children }) {
-  return <div className={`flex flex-col gap-3 rounded-card border border-furrow bg-fleece p-4 ${className}`}>{children}</div>;
+  return <div className={`tile flex flex-col gap-3 rounded-card border border-furrow bg-fleece p-4 ${className}`}>{children}</div>;
+}
+
+/** A count that rolls to its new value, so changes after an edit are noticed. */
+export function AnimatedNumber({ value, format }) {
+  const { number } = useFormat();
+  return (format ?? number)(useCountUp(value));
 }
 
 export function HeroTile({ label, value, className = '', children }) {
-  const { number } = useFormat();
   return (
     <Tile className={`justify-between gap-6 p-5 ${className}`}>
       <div className="flex flex-col gap-1">
         <span className="font-medium text-bark">{label}</span>
-        <span className="num text-hero font-semibold text-soil">{number(value)}</span>
+        <span className="num text-hero font-semibold text-soil">
+          <AnimatedNumber value={value} />
+        </span>
       </div>
       {children}
     </Tile>
@@ -66,13 +74,14 @@ function SplitLine({ items }) {
 }
 
 export function CategoryTile({ category, value, split }) {
-  const { number } = useFormat();
   const { t } = useTranslation();
   return (
     <Tile>
       <div className="flex items-center justify-between gap-2">
         <EarTag category={category}>{t(`enum.categoryPlural.${category}`)}</EarTag>
-        <span className="num text-[1.5625rem] leading-none font-semibold">{number(value)}</span>
+        <span className="num text-[1.5625rem] leading-none font-semibold">
+        <AnimatedNumber value={value} />
+      </span>
       </div>
       <SplitLine items={split} />
     </Tile>
@@ -80,11 +89,12 @@ export function CategoryTile({ category, value, split }) {
 }
 
 function CountTile({ label, value }) {
-  const { number } = useFormat();
   return (
     <Tile>
       <span className="font-medium text-bark">{label}</span>
-      <span className="num text-[1.5625rem] leading-none font-semibold">{number(value)}</span>
+      <span className="num text-[1.5625rem] leading-none font-semibold">
+        <AnimatedNumber value={value} />
+      </span>
     </Tile>
   );
 }
@@ -92,9 +102,9 @@ function CountTile({ label, value }) {
 export function StatsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
-      <div className="col-span-2 h-44 animate-pulse rounded-card bg-trough lg:row-span-2 lg:h-auto" />
+      <div className="skeleton col-span-2 h-44 rounded-card lg:row-span-2 lg:h-auto" />
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-28 animate-pulse rounded-card bg-trough" />
+        <div key={i} className="skeleton h-28 rounded-card" />
       ))}
     </div>
   );
@@ -106,7 +116,7 @@ export default function StatsCards({ stats }) {
   const byCategory = stats.byCategory ?? {};
   const bySex = stats.byCategorySex ?? {};
   return (
-    <section aria-label={t('stats.total')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-label={t('stats.total')} className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
       <HeroTile label={t('stats.total')} value={stats.total ?? 0} className="col-span-2 lg:row-span-2">
         <ShareBar
           label={t('stats.share')}

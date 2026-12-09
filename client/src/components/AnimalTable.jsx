@@ -33,7 +33,7 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="stagger">
             {animals.map((a) => (
               <tr key={a.id} className="border-b border-furrow last:border-b-0 hover-lift">
                 <th scope="row" className="px-4 py-2 text-start font-semibold text-soil">{a.description}</th>
@@ -63,9 +63,9 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
         </table>
       </div>
 
-      <ul className="flex flex-col gap-3 md:hidden" aria-label={caption}>
+      <ul className="stagger flex flex-col gap-3 md:hidden" aria-label={caption}>
         {animals.map((a) => (
-          <li key={a.id} className="flex flex-col gap-3 rounded-card border border-furrow bg-fleece p-4">
+          <li key={a.id} className="tile flex flex-col gap-3 rounded-card border border-furrow bg-fleece p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="text-lg leading-snug font-semibold break-words text-soil">{a.description}</p>

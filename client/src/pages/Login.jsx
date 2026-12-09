@@ -44,7 +44,7 @@ export default function Login() {
         <LanguageSwitcher />
       </div>
       <div className="flex flex-1 items-start justify-center px-4 pt-[8vh] pb-12">
-        <div className="w-full max-w-sm">
+        <div className="stagger w-full max-w-sm">
           <div className="mb-8 flex flex-col gap-3">
             <span className="ear-tag self-start text-base" data-category="brebis">
               {t('app.name')}

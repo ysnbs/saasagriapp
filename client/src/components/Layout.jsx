@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 import { Icon } from './ui/Icon.jsx';
+import { useActiveIndicator } from '../lib/motion.js';
 
 const LINKS = [
   { to: '/', key: 'nav.home', end: true },
@@ -31,13 +32,20 @@ const linkClass = ({ isActive }) =>
     isActive ? 'bg-olive-wash text-olive-deep' : 'text-bark hover:bg-trough hover:text-soil'
   }`;
 
+// Desktop: the active background is a single pill that slides between links.
+const deskLinkClass = ({ isActive }) =>
+  `press relative z-10 flex min-h-11 items-center rounded-control px-3 font-medium ${
+    isActive ? 'text-olive-deep' : 'text-bark hover:bg-trough/70 hover:text-soil'
+  }`;
+
 export default function Layout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { signOut, user } = useAuth();
   const location = useLocation();
   // The menu belongs to the page it was opened on: navigating closes it.
   const [openOn, setOpenOn] = useState(null);
   const menuOpen = openOn === location.key;
+  const [navRef, pillStyle] = useActiveIndicator([location.pathname, i18n.language]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -55,10 +63,11 @@ export default function Layout() {
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
           <Brand />
           <nav aria-label={t('nav.main')} className="hidden flex-1 lg:block">
-            <ul className="flex items-center gap-1">
+            <ul ref={navRef} className="relative flex items-center gap-1">
+              <span className="nav-pill" style={pillStyle} aria-hidden="true" />
               {LINKS.map((l) => (
                 <li key={l.to}>
-                  <NavLink to={l.to} end={l.end} className={linkClass}>
+                  <NavLink to={l.to} end={l.end} className={deskLinkClass}>
                     {t(l.key)}
                   </NavLink>
                 </li>
@@ -89,7 +98,7 @@ export default function Layout() {
           </button>
         </div>
         {menuOpen ? (
-          <div id="mobile-menu" className="fade-in border-t border-furrow bg-fleece px-4 pt-2 pb-4 shadow-[var(--shadow-float)] lg:hidden">
+          <div id="mobile-menu" className="menu-enter border-t border-furrow bg-fleece px-4 pt-2 pb-4 shadow-[var(--shadow-float)] lg:hidden">
             <nav aria-label={t('nav.main')}>
               <ul className="flex flex-col gap-1">
                 {LINKS.map((l) => (
@@ -117,7 +126,10 @@ export default function Layout() {
         ) : null}
       </header>
       <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 pb-24 sm:py-8">
-        <Outlet />
+        {/* Keyed by path so each page plays its entrance once. */}
+        <div key={location.pathname} className="page-enter flex flex-1 flex-col gap-8">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

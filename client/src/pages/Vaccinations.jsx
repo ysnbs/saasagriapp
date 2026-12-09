@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResource } from '../lib/useResource.js';
+import { useLingering } from '../lib/motion.js';
 import { useFilterAnimal } from '../lib/useFilterAnimal.js';
 import VaccinationForm from '../components/VaccinationForm.jsx';
 import FilterBanner from '../components/FilterBanner.jsx';
@@ -15,6 +16,7 @@ export default function Vaccinations() {
   const filter = useFilterAnimal('animal');
   const list = useResource(filter.id ? `/vaccinations?animal=${filter.id}` : '/vaccinations');
   const [formKey, setFormKey] = useState(null);
+  const shownFormKey = useLingering(formKey, 220);
 
   const addButton = (
     <Button onClick={() => setFormKey(Date.now())}>
@@ -54,10 +56,10 @@ export default function Vaccinations() {
         </Ledger>
       )}
 
-      {formKey ? (
+      {shownFormKey ? (
         <VaccinationForm
-          key={formKey}
-          open
+          key={shownFormKey}
+          open={Boolean(formKey)}
           preselectId={filter.id}
           onClose={() => setFormKey(null)}
           onSaved={() => {
