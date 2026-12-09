@@ -311,12 +311,68 @@
     content: '';
     position: absolute;
     z-index: -1;
-    inset: auto 0 0 0;
+    inset: auto auto 0 0;
+    width: 200%;
     height: 55%;
+    animation: hills 40s linear infinite;
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C200 60 380 150 600 100 S1000 40 1200 90 V200 H0Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3Cpath d='M0 160 C250 110 450 190 700 150 S1050 110 1200 140 V200 H0Z' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E")
-      bottom / 100% 100% no-repeat;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C200 60 380 150 600 100 S1000 40 1200 120 V200 H0Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3Cpath d='M0 160 C250 110 450 190 700 150 S1050 110 1200 160 V200 H0Z' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E")
+      bottom left / 50% 100% repeat-x;
   }
+  /* Ambient background: drifting light and falling leaves. Composite-only (transform/opacity). */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ambient .blob {
+    position: absolute;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+  .ambient .b1 {
+    top: -18vmax;
+    inset-inline-end: -12vmax;
+    background: radial-gradient(circle, rgba(226, 178, 58, 0.36), transparent 68%);
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .ambient .b2 {
+    bottom: -20vmax;
+    inset-inline-start: -14vmax;
+    background: radial-gradient(circle, rgba(59, 90, 39, 0.26), transparent 68%);
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .ambient .b3 {
+    top: 30%;
+    left: 40%;
+    width: 34vmax;
+    height: 34vmax;
+    background: radial-gradient(circle, rgba(70, 99, 126, 0.18), transparent 68%);
+    animation: drift-c 38s ease-in-out infinite alternate;
+  }
+  .ambient .leaf {
+    position: absolute;
+    top: -8vh;
+    color: var(--color-olive);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: leaf-fall var(--dur, 24s) linear var(--delay, 0s) infinite;
+  }
+  .ambient .leaf svg {
+    fill: currentColor;
+    fill-opacity: 0.35;
+    animation: leaf-sway calc(var(--dur, 24s) / 6) ease-in-out infinite alternate;
+  }
+  @media (max-width: 40rem) {
+    .ambient .leaf:nth-child(n + 8) {
+      display: none;
+    }
+  }
+
   .hero-bar {
     background: rgba(255, 255, 255, 0.18);
   }
@@ -379,6 +435,66 @@
   }
 }
 
+@keyframes hills {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(-10vmax, 8vmax, 0) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate3d(12vmax, -6vmax, 0) scale(1.1);
+  }
+}
+
+@keyframes drift-c {
+  0% {
+    transform: translate3d(-8vmax, -4vmax, 0);
+  }
+  100% {
+    transform: translate3d(10vmax, 8vmax, 0) scale(1.2);
+  }
+}
+
+@keyframes leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: var(--alpha, 0.18);
+  }
+  85% {
+    opacity: var(--alpha, 0.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 12vw), 118vh, 0) rotate(var(--spin, 300deg));
+  }
+}
+
+@keyframes leaf-sway {
+  from {
+    transform: translateX(-18px) rotate(-14deg);
+  }
+  to {
+    transform: translateX(18px) rotate(14deg);
+  }
+}
+
+@keyframes header-shade {
+  to {
+    box-shadow: 0 10px 30px -18px rgba(32, 37, 26, 0.45);
+    background-color: rgba(250, 251, 246, 0.82);
+  }
+}
+
 @keyframes float {
   50% {
     transform: translateY(-6px);
@@ -429,6 +545,21 @@
   }
 }
 
+/* Scroll-driven: native timelines, no scroll listeners. Ignored where unsupported. */
+@supports (animation-timeline: view()) {
+  .scroll-reveal > * {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+    animation-delay: 0ms !important;
+  }
+  .app-header {
+    animation: header-shade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hover-lift:hover {
     background: var(--color-trough);
@@ -462,6 +593,14 @@
   }
   .stagger > * {
     animation-delay: 0ms !important;
+  }
+  .ambient,
+  .hero::after,
+  .scroll-reveal > * {
+    animation: none !important;
+  }
+  .ambient .leaf {
+    display: none;
   }
   .bar-reveal,
   .skeleton::after,

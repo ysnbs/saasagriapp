@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
+import Ambient from './Ambient.jsx';
 import { Icon } from './ui/Icon.jsx';
 import { useActiveIndicator } from '../lib/motion.js';
 
@@ -59,10 +60,11 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <Ambient />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-fleece focus:px-3 focus:py-2">
         {t('nav.main')}
       </a>
-      <header className="sticky top-0 z-30 border-b border-furrow bg-fleece/95 backdrop-blur-sm">
+      <header className="app-header sticky top-0 z-30 border-b border-furrow bg-fleece/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
           <Brand />
           <nav aria-label={t('nav.main')} className="hidden flex-1 xl:block">

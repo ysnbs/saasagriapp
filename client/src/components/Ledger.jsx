@@ -5,7 +5,7 @@ import { useFormat } from '../lib/format.js';
 /** Dated register (vaccinations, births, events): date column at the start edge, entry after it. */
 export function Ledger({ label, children }) {
   return (
-    <ol aria-label={label} className="stagger flex flex-col overflow-hidden rounded-card border border-furrow bg-fleece">
+    <ol aria-label={label} className="stagger scroll-reveal flex flex-col overflow-hidden rounded-card border border-furrow bg-fleece">
       {children}
     </ol>
   );

@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Field, Input } from '../components/ui/Field.jsx';
 import { Loading } from '../components/ui/States.jsx';
 import { Icon } from '../components/ui/Icon.jsx';
+import Ambient from '../components/Ambient.jsx';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function Login() {
 
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <Ambient />
       <aside className="hero m-3 flex min-h-56 flex-col justify-between gap-8 p-7 sm:p-10 lg:m-4 lg:min-h-0">
         <div className="page-enter flex items-center gap-3">
           <span className="inline-flex size-11 items-center justify-center rounded-xl bg-white/15 text-straw backdrop-blur-sm">

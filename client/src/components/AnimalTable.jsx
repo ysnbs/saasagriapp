@@ -63,7 +63,7 @@ function AnimalTable({ animals, renderActions, caption, showSale = false }) {
         </table>
       </div>
 
-      <ul className="stagger flex flex-col gap-3 md:hidden" aria-label={caption}>
+      <ul className="stagger scroll-reveal flex flex-col gap-3 md:hidden" aria-label={caption}>
         {animals.map((a) => (
           <li key={a.id} className="tile flex flex-col gap-3 rounded-card border border-furrow bg-fleece p-4">
             <div className="flex items-start justify-between gap-3">
