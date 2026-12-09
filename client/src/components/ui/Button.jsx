@@ -1,5 +1,6 @@
 const VARIANTS = {
-  primary: 'bg-olive text-white hover:bg-olive-deep disabled:bg-olive/50',
+  primary: 'btn-primary bg-olive text-white hover:bg-olive-deep disabled:bg-olive/50',
+  light: 'bg-white text-olive-deep shadow-[0_6px_16px_-8px_rgba(0,0,0,0.45)] hover:bg-straw-wash',
   secondary: 'bg-fleece text-soil border border-furrow-strong hover:bg-trough disabled:text-lichen',
   ghost: 'text-bark hover:bg-trough hover:text-soil disabled:text-lichen',
   danger: 'bg-rust text-white hover:bg-[#8a3020] disabled:bg-rust/50',

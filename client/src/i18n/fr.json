@@ -83,7 +83,9 @@
     "submit": "Se connecter",
     "submitting": "Connexion…",
     "invalid": "E-mail ou mot de passe incorrect.",
-    "error": "Connexion impossible. Réessayez dans un instant."
+    "error": "Connexion impossible. Réessayez dans un instant.",
+    "heroTitle": "Votre élevage, bien tenu.",
+    "heroText": "Animaux, naissances, vaccinations et bilan, au même endroit, sur le téléphone comme sur l'ordinateur."
   },
   "stats": {
     "total": "Animaux au troupeau",
@@ -102,7 +104,10 @@
     "emptyHint": "Ajoutez votre premier animal pour commencer le registre.",
     "noResults": "Aucun animal ne correspond à cette recherche.",
     "count_one": "{{count}} animal",
-    "count_other": "{{count}} animaux"
+    "count_other": "{{count}} animaux",
+    "greetingMorning": "Bonjour",
+    "greetingEvening": "Bonsoir",
+    "heroHint": "Voici l'état de votre troupeau aujourd'hui."
   },
   "animal": {
     "description": "Description",

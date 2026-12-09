@@ -43,6 +43,12 @@ export default function Home() {
 
   const renderActions = useCallback((a) => <AnimalActions animal={a} onEdit={openEdit} onDelete={askDelete} />, [openEdit, askDelete]);
 
+  const heroAdd = (
+    <Button variant="light" onClick={openAdd}>
+      <Icon name="plus" />
+      {t('home.addAnimal')}
+    </Button>
+  );
   const addButton = (
     <Button onClick={openAdd}>
       <Icon name="plus" />
@@ -52,12 +58,12 @@ export default function Home() {
 
   return (
     <>
-      <PageHeader title={t('home.title')} actions={addButton} />
+      <PageHeader title={t('home.title')} actions={stats.data ? null : addButton} />
 
       {stats.error ? (
         <ErrorState error={stats.error} title={t('stats.loadError')} onRetry={stats.reload} />
       ) : stats.data ? (
-        <StatsCards stats={stats.data} />
+        <StatsCards stats={stats.data} action={heroAdd} />
       ) : (
         <StatsSkeleton />
       )}

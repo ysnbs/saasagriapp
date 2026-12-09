@@ -45,6 +45,10 @@
   }
   body {
     @apply bg-pasture text-soil font-sans;
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgba(226, 178, 58, 0.14), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 0%, rgba(59, 90, 39, 0.1), transparent 60%);
+    background-attachment: fixed;
     font-size: 1rem;
     line-height: 1.5;
     min-height: 100dvh;
@@ -209,20 +213,20 @@
 
   /* Route change: the new page settles in from slightly below. */
   .page-enter {
-    animation: rise 300ms var(--ease-out) both;
+    animation: rise 420ms var(--ease-out) both;
   }
 
   /* Group entrance: children cascade in with short, non-uniform delays. */
   .stagger > * {
-    animation: rise 380ms var(--ease-out) both;
+    animation: rise 520ms var(--ease-out) both;
   }
-  .stagger > :nth-child(2) { animation-delay: 40ms; }
-  .stagger > :nth-child(3) { animation-delay: 75ms; }
-  .stagger > :nth-child(4) { animation-delay: 105ms; }
-  .stagger > :nth-child(5) { animation-delay: 130ms; }
-  .stagger > :nth-child(6) { animation-delay: 150ms; }
-  .stagger > :nth-child(7) { animation-delay: 165ms; }
-  .stagger > :nth-child(n + 8) { animation-delay: 180ms; }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 110ms; }
+  .stagger > :nth-child(4) { animation-delay: 150ms; }
+  .stagger > :nth-child(5) { animation-delay: 185ms; }
+  .stagger > :nth-child(6) { animation-delay: 215ms; }
+  .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .stagger > :nth-child(n + 8) { animation-delay: 260ms; }
 
   /* Proportional bar draws itself from the start edge. */
   .bar-reveal {
@@ -268,15 +272,92 @@
   }
 
   .tile {
+    box-shadow: 0 1px 2px rgba(32, 37, 26, 0.04), 0 4px 14px -8px rgba(32, 37, 26, 0.12);
     transition:
+      transform 260ms var(--ease-out),
       border-color 200ms ease,
-      box-shadow 200ms ease;
+      box-shadow 260ms var(--ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
     .tile:hover {
+      transform: translateY(-3px);
       border-color: var(--color-furrow-strong);
-      box-shadow: 0 6px 18px -10px rgba(32, 37, 26, 0.25);
+      box-shadow: 0 2px 4px rgba(32, 37, 26, 0.05), 0 16px 32px -14px rgba(32, 37, 26, 0.3);
     }
+  }
+
+  /* Home hero: deep olive field with drawn hills and a slow, warm glow. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #2e4a1d 0%, #3b5a27 55%, #4f7034 100%);
+    box-shadow: 0 20px 40px -20px rgba(46, 74, 29, 0.6);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -30% -10% auto auto;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(226, 178, 58, 0.45), transparent 65%);
+    animation: hero-glow 9s ease-in-out infinite;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0 0;
+    height: 55%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C200 60 380 150 600 100 S1000 40 1200 90 V200 H0Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3Cpath d='M0 160 C250 110 450 190 700 150 S1050 110 1200 140 V200 H0Z' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E")
+      bottom / 100% 100% no-repeat;
+  }
+  .hero-bar {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Coloured round badge holding a tile's icon. */
+  .icon-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .tile:hover .icon-chip {
+    animation: float 1.6s ease-in-out infinite;
+  }
+
+  .btn-primary {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 1px 2px rgba(46, 74, 29, 0.3),
+      0 6px 16px -8px rgba(46, 74, 29, 0.7);
+  }
+
+  /* Phone tab bar */
+  .tabbar {
+    background: rgba(250, 251, 246, 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -8px 24px -16px rgba(32, 37, 26, 0.35);
+  }
+  .tabbar a[aria-current='page'] .tab-icon {
+    background: var(--color-olive-wash);
+    color: var(--color-olive-deep);
+    transform: translateY(-1px);
+  }
+  .tab-icon {
+    transition:
+      background-color 200ms ease,
+      transform 200ms var(--ease-out);
   }
 
   .fade-in {
@@ -294,7 +375,20 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px) scale(0.985);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hero-glow {
+  50% {
+    opacity: 0.75;
+    transform: translate(-4%, 3%) scale(1.08);
   }
 }
 
@@ -370,8 +464,13 @@
     animation-delay: 0ms !important;
   }
   .bar-reveal,
-  .skeleton::after {
+  .skeleton::after,
+  .hero::before,
+  .tile:hover .icon-chip {
     animation: none;
+  }
+  .tile:hover {
+    transform: none;
   }
   .nav-pill {
     transition: opacity 160ms ease;

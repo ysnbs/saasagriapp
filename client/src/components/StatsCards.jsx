@@ -3,16 +3,17 @@ import { useFormat } from '../lib/format.js';
 import { EarTag } from './ui/EarTag.jsx';
 import { CATEGORIES } from '../lib/enums.js';
 import { useCountUp } from '../lib/motion.js';
+import { Icon } from './ui/Icon.jsx';
 
 const SEGMENT_TONE = { brebis: 'bg-straw', veau: 'bg-slate', vendu: 'bg-bark', mort: 'bg-rust' };
 
 /** Proportional bar with a legend; each segment is labelled with text, not colour alone. */
-export function ShareBar({ label, segments }) {
+export function ShareBar({ label, segments, onDark = false }) {
   const { number } = useFormat();
   const total = segments.reduce((sum, s) => sum + s.value, 0);
   return (
     <div className="flex flex-col gap-2">
-      <div className="bar-reveal flex h-3 overflow-hidden rounded-full bg-trough" role="img" aria-label={`${label}: ${segments.map((s) => `${s.label} ${s.value}`).join(', ')}`}>
+      <div className={`bar-reveal flex h-3 overflow-hidden rounded-full ${onDark ? 'hero-bar' : 'bg-trough'}`} role="img" aria-label={`${label}: ${segments.map((s) => `${s.label} ${s.value}`).join(', ')}`}>
         {total > 0
           ? segments.map((s) =>
               s.value > 0 ? (
@@ -21,12 +22,12 @@ export function ShareBar({ label, segments }) {
             )
           : null}
       </div>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-bark">
+      <ul className={`flex flex-wrap gap-x-5 gap-y-1 text-sm ${onDark ? 'text-white/80' : 'text-bark'}`}>
         {segments.map((s) => (
           <li key={s.key} className="flex items-center gap-2">
             <span className={`size-2.5 rounded-full ${SEGMENT_TONE[s.key]}`} aria-hidden="true" />
             <span>{s.label}</span>
-            <span className="num font-semibold text-soil">{number(s.value)}</span>
+            <span className={`num font-semibold ${onDark ? 'text-white' : 'text-soil'}`}>{number(s.value)}</span>
           </li>
         ))}
       </ul>
@@ -88,10 +89,15 @@ export function CategoryTile({ category, value, split }) {
   );
 }
 
-function CountTile({ label, value }) {
+function CountTile({ label, value, icon, tone }) {
   return (
     <Tile>
-      <span className="font-medium text-bark">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-medium text-bark">{label}</span>
+        <span className={`icon-chip ${tone}`} aria-hidden="true">
+          <Icon name={icon} />
+        </span>
+      </div>
       <span className="num text-[1.5625rem] leading-none font-semibold">
         <AnimatedNumber value={value} />
       </span>
@@ -102,7 +108,7 @@ function CountTile({ label, value }) {
 export function StatsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
-      <div className="skeleton col-span-2 h-44 rounded-card lg:row-span-2 lg:h-auto" />
+      <div className="skeleton col-span-2 h-56 rounded-[18px] lg:row-span-2 lg:h-auto" />
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="skeleton h-28 rounded-card" />
       ))}
@@ -110,19 +116,46 @@ export function StatsSkeleton() {
   );
 }
 
+function greetingKey() {
+  const h = new Date().getHours();
+  return h >= 5 && h < 18 ? 'home.greetingMorning' : 'home.greetingEvening';
+}
+
+/** Home banner: greeting, the herd count in large type, and the brebis/veaux split. */
+function HomeHero({ total, segments, action }) {
+  const { t } = useTranslation();
+  return (
+    <div className="hero col-span-2 flex flex-col justify-between gap-6 p-6 sm:p-7 lg:row-span-2">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-lg font-semibold text-straw">{t(greetingKey())}</span>
+          <span className="text-white/80">{t('home.heroHint')}</span>
+        </div>
+        {action}
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="font-medium text-white/80">{t('stats.total')}</span>
+        <span className="num text-[4rem] leading-none font-bold tracking-tight">
+          <AnimatedNumber value={total} />
+        </span>
+      </div>
+      <ShareBar onDark label={t('stats.share')} segments={segments} />
+    </div>
+  );
+}
+
 /** Home stats: the herd count leads; category and lactation tiles follow. */
-export default function StatsCards({ stats }) {
+export default function StatsCards({ stats, action }) {
   const { t } = useTranslation();
   const byCategory = stats.byCategory ?? {};
   const bySex = stats.byCategorySex ?? {};
   return (
     <section aria-label={t('stats.total')} className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <HeroTile label={t('stats.total')} value={stats.total ?? 0} className="col-span-2 lg:row-span-2">
-        <ShareBar
-          label={t('stats.share')}
-          segments={CATEGORIES.map((c) => ({ key: c, label: t(`enum.categoryPlural.${c}`), value: byCategory[c] ?? 0 }))}
-        />
-      </HeroTile>
+      <HomeHero
+        total={stats.total ?? 0}
+        action={action}
+        segments={CATEGORIES.map((c) => ({ key: c, label: t(`enum.categoryPlural.${c}`), value: byCategory[c] ?? 0 }))}
+      />
       {CATEGORIES.map((c) => (
         <CategoryTile
           key={c}
@@ -134,8 +167,8 @@ export default function StatsCards({ stats }) {
           ]}
         />
       ))}
-      <CountTile label={t('stats.enceinte')} value={stats.enceinte ?? 0} />
-      <CountTile label={t('stats.allaitante')} value={stats.allaitante ?? 0} />
+      <CountTile label={t('stats.enceinte')} value={stats.enceinte ?? 0} icon="heart" tone="bg-olive-wash text-olive-deep" />
+      <CountTile label={t('stats.allaitante')} value={stats.allaitante ?? 0} icon="drop" tone="bg-straw-wash text-[#8a6410]" />
     </section>
   );
 }
