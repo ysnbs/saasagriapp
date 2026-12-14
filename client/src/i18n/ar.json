@@ -154,7 +154,9 @@
     "dateVente": "تاريخ البيع",
     "prixVenteHint": "بالدينار. يُحتسب في حصيلة المبيعات.",
     "etatChangedAt": "تاريخ تغيير الحالة",
-    "etatSince": "منذ {{date}}"
+    "etatSince": "منذ {{date}}",
+    "etatSinceHint": "اترك تاريخ اليوم إذا بدأت الحالة الآن.",
+    "dateFuture": "لا يمكن أن يكون التاريخ في المستقبل."
   },
   "birth": {
     "title": "ولادة",

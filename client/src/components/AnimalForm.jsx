@@ -19,6 +19,8 @@ function toForm(animal) {
     prix: priceText(animal?.prix_achat),
     prixVente: priceText(animal?.prix_vente),
     dateVente: animal?.date_vente ?? '',
+    // Only asked when adding: afterwards the database dates every etat change itself.
+    etatSince: animal ? '' : todayISO(),
   };
 }
 
@@ -40,6 +42,7 @@ function validate(form, birth, t) {
   const errors = {};
   if (!form.description.trim()) errors.description = t('common.required');
   if (invalidPrice(form.prix)) errors.prix = t('animal.prixInvalid');
+  if (form.etatSince > todayISO()) errors.etatSince = t('animal.dateFuture');
   if (form.etat === 'vendu') {
     if (invalidPrice(form.prixVente)) errors.prixVente = t('animal.prixInvalid');
     if (!form.dateVente) errors.dateVente = t('common.required');
@@ -134,6 +137,7 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
         toast.success(activeBirth ? t('animal.updatedWithBirth', { count: activeBirth.children.length }) : t('animal.updated'));
       } else {
         if (prix !== null) body.prix_achat = prix;
+        if (form.etatSince) body.etat_changed_at = form.etatSince;
         result = await api.post('/animals', body);
         toast.success(activeBirth ? t('animal.createdWithBirth', { count: activeBirth.children.length }) : t('animal.created'));
       }
@@ -221,6 +225,14 @@ export default function AnimalForm({ animal, open, onClose, onSaved }) {
               )}
             </Field>
           </div>
+
+          {!isEdit ? (
+            <Field label={t('animal.etatChangedAt')} optional hint={t('animal.etatSinceHint')} error={errors.etatSince}>
+              {(a11y) => (
+                <Input {...a11y} type="date" max={todayISO()} value={form.etatSince} onChange={(e) => update({ etatSince: e.target.value })} />
+              )}
+            </Field>
+          ) : null}
 
           {form.etat === 'vendu' ? (
             <div className="fade-in grid gap-4 rounded-card border border-furrow bg-trough/40 p-4 sm:grid-cols-2">

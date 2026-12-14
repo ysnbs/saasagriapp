@@ -65,8 +65,15 @@ router.get('/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
-// Body for POST: the animal, plus an optional birth when it arrives already allaitante.
-const createBody = animalFields.extend({ naissance: naissanceBody.optional() });
+// A day of slack so a farmer ahead of UTC can still pick their own "today".
+const notFuture = isoDate.refine((s) => Date.parse(s) <= Date.now() + 86_400_000, 'Date cannot be in the future');
+
+// Body for POST: the animal, the date its etat started (default: now; afterwards the
+// database trigger keeps it up to date), plus an optional birth when it arrives allaitante.
+const createBody = animalFields.extend({
+  etat_changed_at: notFuture.nullable().optional(),
+  naissance: naissanceBody.optional(),
+});
 
 const birthNotAllowed = 'A birth can only be recorded for a female whose etat is allaitante';
 
@@ -99,9 +106,10 @@ router.post('/', async (req, res) => {
 
   const sale = saleFields(a.etat, a);
   const insert = (run) => run(
-    `insert into animals (user_id, description, sex, category, etat, prix_achat, prix_vente, date_vente)
-     values ($1, $2, $3, $4, $5, $6, $7, $8) returning ${COLUMNS}`,
-    [req.userId, a.description, a.sex, a.category, a.etat, a.prix_achat ?? null, sale.prix_vente, sale.date_vente]
+    `insert into animals (user_id, description, sex, category, etat, prix_achat, prix_vente, date_vente, etat_changed_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, coalesce($9::date::timestamptz, now())) returning ${COLUMNS}`,
+    [req.userId, a.description, a.sex, a.category, a.etat, a.prix_achat ?? null, sale.prix_vente, sale.date_vente,
+      a.etat_changed_at ?? null]
   );
 
   if (!naissance) {

@@ -142,7 +142,9 @@
     "dateVente": "Date de vente",
     "prixVenteHint": "En dinars. Compté dans le bilan des ventes.",
     "etatChangedAt": "État depuis le",
-    "etatSince": "depuis le {{date}}"
+    "etatSince": "depuis le {{date}}",
+    "etatSinceHint": "Laissez aujourd'hui si l'état vient de commencer.",
+    "dateFuture": "La date ne peut pas être dans le futur."
   },
   "birth": {
     "title": "Naissance",

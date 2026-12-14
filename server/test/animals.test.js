@@ -285,13 +285,37 @@ describe('etat_changed_at', () => {
     expect(res.body[0].etat_changed_at).toBe('2026-12-01T08:00:00.000Z');
   });
 
-  it('is never written by the API, so a client cannot backdate it', async () => {
+  it('can be set when the animal is added', async () => {
     query.mockResolvedValue({ rows: [{ ...mother, etat: 'nouveau' }] });
     const res = await request(app).post('/api/animals').set(AUTH)
-      .send({ description: 'x', sex: 'F', category: 'brebis', etat_changed_at: '2000-01-01' });
+      .send({ description: 'x', sex: 'F', category: 'brebis', etat_changed_at: '2026-01-15' });
     expect(res.status).toBe(201);
     const [sql, params] = query.mock.calls[0];
-    expect(sql).not.toMatch(/insert[^)]*etat_changed_at/i);
-    expect(params).not.toContain('2000-01-01');
+    expect(sql).toMatch(/coalesce\(\$9::date::timestamptz, now\(\)\)/);
+    expect(params[8]).toBe('2026-01-15');
+  });
+
+  it('defaults to now when the animal is added without it', async () => {
+    query.mockResolvedValue({ rows: [{ ...mother, etat: 'nouveau' }] });
+    await request(app).post('/api/animals').set(AUTH).send({ description: 'x', sex: 'F', category: 'brebis' });
+    expect(query.mock.calls[0][1][8]).toBeNull();
+  });
+
+  it('rejects a date in the future or badly formed', async () => {
+    for (const etat_changed_at of ['2999-01-01', '15/01/2026']) {
+      const res = await request(app).post('/api/animals').set(AUTH)
+        .send({ description: 'x', sex: 'F', category: 'brebis', etat_changed_at });
+      expect(res.status).toBe(400);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('is never written by an update: the database trigger keeps it', async () => {
+    query.mockResolvedValue({ rowCount: 1, rows: [{ ...mother, etat: 'nouveau' }] });
+    await request(app).put('/api/animals/7').set(AUTH).send({ description: 'y', etat_changed_at: '2000-01-01' });
+    for (const [sql, params] of query.mock.calls) {
+      expect(sql).not.toMatch(/etat_changed_at\s*=/i);
+      expect(params ?? []).not.toContain('2000-01-01');
+    }
   });
 });
