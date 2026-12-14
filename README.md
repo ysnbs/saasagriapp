@@ -41,7 +41,7 @@ Saasagriapp/
    - **Site URL** : l'adresse du site (ex. `https://saasagricapp.vercel.app`) ;
    - **Redirect URLs** : la même adresse suivie de `/**`, plus `http://localhost:5173/**` pour le développement.
 
-   Sans cela, les liens de confirmation et de réinitialisation ne reviennent pas vers l'application. L'expéditeur d'e-mails intégré à Supabase n'envoie que quelques messages par heure : pour de vrais utilisateurs, configurez un SMTP (*Authentication* → *Emails*). Pour réserver l'accès à vos seuls comptes, désactivez **Allow new users to sign up** (*Authentication* → *Sign In / Providers*).
+   Sans cela, les liens de confirmation et de réinitialisation ne reviennent pas vers l'application : Supabase les renvoie vers le Site URL par défaut, `http://localhost:3000`. Les e-mails déjà envoyés gardent l'ancienne adresse ; demandez-en un nouveau après le changement. L'expéditeur d'e-mails intégré à Supabase n'envoie que quelques messages par heure : pour de vrais utilisateurs, configurez un SMTP (*Authentication* → *Emails*). Pour réserver l'accès à vos seuls comptes, désactivez **Allow new users to sign up** (*Authentication* → *Sign In / Providers*).
 4. **Créer un compte (optionnel)** : inscrivez-vous depuis `/signup`, ou *Authentication* → *Users* → *Add user* → *Create new user* en cochant **Auto Confirm User** pour vous connecter tout de suite.
 5. **Récupérer les clés** :
    - *Project Settings* → *API* (ou bouton **Connect** en haut du projet) :
